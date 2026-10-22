@@ -133,8 +133,8 @@ function mosaicFromItem(item, href) {
             method: p['hap:georef_method']
         },
         cog: local(data.href),
-        // What the map draws: the WebP web copy where the Worker has one,
-        // or else the published COG itself.
+        // What the map draws: the item's data, which is the WebP web copy,
+        // or in an older catalog the copy the Worker found beside its COG.
         display: local((item.assets.web || data).href),
         href: local(self),
         record: browse(self),
@@ -155,10 +155,13 @@ function compactClasses(classes) {
     return classes.map(function (c) { return [c.value, c.name, c.title, c['hap:date']]; });
 }
 
+// A Web Mercator item is drawn from the bucket: its data is the WebP web
+// copy under /web/ (or, in an older catalog, a lossless COG under /cog/).
 function isShown(item, exclude) {
     var data = item.assets && item.assets.data;
     return item.properties['proj:code'] === 'EPSG:3857' &&
-        !!data && data.href.indexOf(SITE_URL + '/cog/') === 0 &&
+        !!data && (data.href.indexOf(SITE_URL + '/web/') === 0 ||
+            data.href.indexOf(SITE_URL + '/cog/') === 0) &&
         !exclude.has(item.id);
 }
 
