@@ -79,7 +79,7 @@ The diagnosis is in [docs/loading-performance.md](docs/loading-performance.md) (
 - [x] WebP web copies of all 33 mosaics under `web/` (`scripts/web-cogs.py`), on their own grids rather than `GoogleMapsCompatible`, which would resample them again.
 - [x] Build the page with Vite and serve its scripts from the Worker.
 - [x] Deploy to `hapmap-dev` (version 952debd5) and measure: year changes 4.6–5.4 s to 1.3 s.
-- [ ] Make a web copy whenever a mosaic is published: fold `scripts/web-cogs.py` into hap-mosaics' `publish.py`, or run it after.
+- [x] Make a web copy whenever a mosaic is published: hap-mosaics' `publish.py` does it, and the catalog's Web Mercator items now point at the copies, so `scripts/web-cogs.py` is retired.
 - [ ] Promote to production, where the edge cache can work.
 
 ## Later

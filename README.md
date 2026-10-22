@@ -40,11 +40,11 @@ The credit line at the bottom names only what is on screen, with a link to each 
 - **The page** is `index.html` and `src/`: `src/main.js` is the map and the timeline, and `src/cog.js` draws the COGs.
 - **The build**, `npm run build`, bundles the page with [Vite](https://vite.dev/) into `dist/`, turns `layers.yaml` into `dist/site.json`, and builds [STAC Browser](https://github.com/radiantearth/stac-browser) into `dist/browse/`.
   `npx vite` serves the page locally, passing the catalog and the COGs through to the dev site.
-- **The Worker**, `worker/cog-proxy.js`, serves `dist/` and range-proxies everything else out of the R2 bucket: the COGs at `/cog/…`, their web copies at `/web/…`, and the public catalog at `/stac/…`.
+- **The Worker**, `worker/cog-proxy.js`, serves `dist/` and range-proxies everything else out of the R2 bucket: the lossless COGs at `/cog/…`, the WebP web copies at `/web/…`, and the public catalog at `/stac/…`.
   It keeps the ranges it reads, in memory and in Cloudflare's edge cache, and makes `/web-items.json`, every Web Mercator item in the catalog in one file.
-- **The web copies** are what the map draws: each mosaic's pixels on the same grid, re-encoded as RGBA WebP, a tenth the size of a colour master and half a grey one.
-  `scripts/web-cogs.py` makes them from the masters in `~/hap-mosaics/derived/` and uploads them to `web/` in the bucket; the Worker finds them there.
-  A mosaic without one is drawn from its published COG.
+- **The web copies** are what the map draws: each Web Mercator mosaic's pixels, re-encoded as RGBA WebP, a tenth the size of a colour master and half a grey one.
+  They are the only Web Mercator mosaics in the bucket; each mosaic's lossless version is on its native grid, under `cog/`.
+  hap-mosaics' `publish.py` makes them and points the catalog's Web Mercator items at them.
 - **The bucket** is kept by hap-mosaics' `publish.py`, which uploads what is missing, writes the public catalog, and never overwrites or deletes.
   [docs/r2-inventory.md](docs/r2-inventory.md) is the register of what is in it.
 

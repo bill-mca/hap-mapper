@@ -9,7 +9,7 @@
 //
 // The Worker has a static-assets binding (see wrangler.jsonc). Assets are
 // matched first, so `/` serves dist/index.html directly; only unmatched paths
-// reach this handler: /cog/* (the published COGs), /web/* (their WebP web
+// reach this handler: /cog/* (the lossless COGs), /web/* (the WebP web
 // copies, which the map draws), /stac/* (the public catalog), and
 // /web-items.json (the map's slim index of the catalog, made here).
 //
@@ -193,8 +193,9 @@ function corsHeaders() {
 // so a browser has to walk it: the catalog, then 25 collections, then 47
 // items, three rounds of requests. Here, beside R2, the same walk is quick,
 // and its result is kept for five minutes. Each item is the catalog's own
-// record, less its frame list (fetched on a click), plus an asset "web" when
-// the bucket holds a web copy of its COG under web/.
+// record, less its frame list (fetched on a click). Its data is the WebP web
+// copy under web/; an item from an older catalog, whose data is a lossless
+// COG under cog/, gains an asset "web" when the bucket holds a copy of it.
 //
 // When hap-mosaics' publish.py writes an ItemCollection of its own, linked
 // from catalog.json as rel "items", the page reads that instead.
