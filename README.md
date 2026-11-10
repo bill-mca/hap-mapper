@@ -16,7 +16,8 @@ The present day, at the top of the timeline, is Esri World Imagery.
 The page is dark throughout: a charcoal map, timeline, map buttons, search box, click popup and photograph viewer, with magenta for the dots and the handle, and a raised light grey play button.
 
 There is no title card or layer panel: the map is the interface.
-A small spinner in the middle of the map turns while anything is loading.
+There is no loading indicator.
+Pressing play starts fetching every year with a dot in view at once, oldest first, so each is ready, or nearly, by its turn in the animation.
 The search box at the top finds a present-day place through Nominatim, using MapLibre's geocoder plugin, and flies the map there.
 Today's place, street and water names from OpenStreetMap are written over every year, from OpenFreeMap's vector tiles: light text in a dark halo, so it reads over any photograph.
 The dark grey map comes from the same tiles, drawn by [`src/vector-map.js`](src/vector-map.js) in the greys of Esri's Dark Gray Canvas, which it replaced; it draws no names, so the labels are the only ones on the map.

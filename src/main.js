@@ -20,43 +20,11 @@ maplibregl.setMaxParallelImageRequests(32);
 // ------------------------------------------------------------------
 var SITE_URL = 'https://hapmap.app';
 
-// ------------------------------------------------------------------
-// The spinner shows while the map is loading tiles or the page is
-// fetching anything itself: the catalog, a search, the photograph
-// behind a click. It waits a moment before showing, so a quick load
-// does not make it flicker.
-// ------------------------------------------------------------------
-var spinner = document.getElementById('spinner');
-var mapBusy = true; // until the map first goes idle
-var pending = 0; // the page's own fetches in flight
-var spinTimer = null;
-
-function setBusy() {
-    if (mapBusy || pending > 0) {
-        if (spinner.hidden && spinTimer === null) {
-            spinTimer = setTimeout(function () { spinner.hidden = false; }, 250);
-        }
-    } else {
-        clearTimeout(spinTimer);
-        spinTimer = null;
-        spinner.hidden = true;
-    }
-}
-
-function busyWhile(promise) {
-    pending++;
-    setBusy();
-    return promise.finally(function () {
-        pending--;
-        setBusy();
-    });
-}
-
 function fetchJson(path) {
-    return busyWhile(fetch(path).then(function (r) {
+    return fetch(path).then(function (r) {
         if (!r.ok) throw new Error(path + ': HTTP ' + r.status);
         return r.json();
-    }));
+    });
 }
 
 // hapmap.app/cog/x.tif -> /cog/x.tif, so either Worker serves it.
@@ -262,11 +230,6 @@ var canberraMap = new maplibregl.Map({
 // Pinching zooms but does not turn; Shift and the arrow keys do not turn.
 canberraMap.touchZoomRotate.disableRotation();
 canberraMap.keyboard.disableRotation();
-
-// Busy from the first tile asked for until every tile in view has
-// arrived and every fade has finished.
-canberraMap.on('dataloading', function () { mapBusy = true; setBusy(); });
-canberraMap.on('idle', function () { mapBusy = false; setBusy(); });
 
 canberraMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
 canberraMap.addControl(new maplibregl.GeolocateControl({
@@ -592,6 +555,7 @@ function onView() {
     updateDots();
     drawStack();
     prefetchInView();
+    if (playTimer !== null) warmUp();
 }
 
 // ------------------------------------------------------------------
@@ -708,7 +672,7 @@ function fade(layer, opacity) {
     } else {
         canberraMap.setPaintProperty(layer.layerId, 'raster-opacity', 0);
         layer.hideTimer = setTimeout(function () {
-            canberraMap.setLayoutProperty(layer.layerId, 'visibility', 'none');
+            if (!warm.has(layer)) canberraMap.setLayoutProperty(layer.layerId, 'visibility', 'none');
         }, FADE_MS);
     }
 }
@@ -737,6 +701,7 @@ window.hapmap = {
     map: canberraMap,
     setYear: function (year) { setYear(year); },
     stack: function () { return stack.map(function (m) { return m.id; }); },
+    warm: function () { return Array.from(warm, function (m) { return m.id; }); },
     mosaics: function () { return MOSAICS; }
 };
 
@@ -1046,10 +1011,42 @@ var gestureHint = document.getElementById('gesture-hint');
 // ------------------------------------------------------------------
 var playTimer = null;
 
+// While it plays, every mosaic of every year with a dot in view is kept
+// "warm": visible at opacity 0, which MapLibre loads tiles for but does
+// not draw. So pressing play starts fetching every year at once, oldest
+// first, as playback will reach them, and each year is ready, or nearly,
+// by its turn. The warm set follows the map when it moves, and goes
+// when playback stops.
+var warm = new Set();
+
+function warmUp() {
+    var lit = new Set(litYears);
+    var next = MOSAICS.filter(function (m) { return lit.has(m.year) && inViewNow(m); });
+    warm.forEach(function (m) {
+        if (next.indexOf(m) >= 0) return;
+        warm.delete(m);
+        if (stack.indexOf(m) < 0) fade(m, 0);
+    });
+    // MOSAICS is oldest first, the order playback runs in.
+    next.forEach(function (m) {
+        warm.add(m);
+        ensureLayer(m);
+        clearTimeout(m.hideTimer);
+        canberraMap.setLayoutProperty(m.layerId, 'visibility', 'visible');
+    });
+}
+
+function coolDown() {
+    var was = Array.from(warm);
+    warm.clear();
+    was.forEach(function (m) { if (stack.indexOf(m) < 0) fade(m, 0); });
+}
+
 function stopPlayback() {
     if (playTimer !== null) {
         clearInterval(playTimer);
         playTimer = null;
+        coolDown();
         playBtn.innerHTML = '&#9654;';
         playBtn.title = 'Play through the years';
     }
@@ -1062,6 +1059,7 @@ playBtn.addEventListener('click', function () {
     }
     playBtn.innerHTML = '&#10074;&#10074;';
     playBtn.title = 'Pause';
+    warmUp();
     // Start from the oldest year here, then step forward on each tick
     setYear(litYears[0]);
     playTimer = setInterval(function () {
@@ -1133,7 +1131,7 @@ canberraMap.on('click', async function (e) {
         .setHTML('<div class="frame-pop"><p class="muted">Looking…</p></div>').addTo(canberraMap);
     var mine = popup;
     try {
-        var html = layer.sourceFrame ? await busyWhile(framePopup(layer, e.lngLat)) : layerPopup(layer);
+        var html = layer.sourceFrame ? await framePopup(layer, e.lngLat) : layerPopup(layer);
         if (mine === popup) popup.setHTML(html);
     } catch (err) {
         console.error(err);
@@ -1204,7 +1202,6 @@ async function openPhoto() {
             (record.properties['hap:scan_size'] ? ' (' + esc(record.properties['hap:scan_size']) + ').' : '.');
     }
     document.getElementById('photo-caption').innerHTML = caption;
-    busyWhile(new Promise(function (done) { photoImg.onload = photoImg.onerror = done; }));
     photoImg.src = preview;
     photoImg.alt = s.frame.title;
     photoLink.href = preview;
