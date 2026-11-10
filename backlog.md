@@ -140,3 +140,12 @@ bilby's call (10 November 2026), on branch `feat/snap-and-coverage`.
 - [x] The map will not pan far beyond it: 0.7 of the coverage's size each side, one zoom level out from the tenth it started with (bilby, 10 November 2026).
 - [ ] bilby: try it on hapmap-dev (version fb39023e); the shading's strength is `COVERAGE_FILL` and `COVERAGE_EDGE` in `src/main.js`.- [x] No loading spinner (bilby, 10 November 2026).
 - [x] Play fetches ahead: every mosaic of every year with a dot in view is kept visible at opacity 0 while playback runs, so MapLibre loads its tiles without drawing them; all 24 in the default view load within 6 s on hectar.
+
+## Every mosaic lossless on its grid, and as WebP for the map
+
+bilby's call (10 November 2026): the catalog holds a lossless COG of each mosaic in GDA2020 MGA55 (EPSG:7855) and a lossy WebP copy in Web Mercator, which the map draws.
+
+- [x] hap-mosaics PR #1 (`feat/web-copies`) brought up to date with the 29 un63 runs and merged: every published Web Mercator item's `r2_key` is under `web/`.
+- [x] `publish.py --no-catalog`: WebP copies made and uploaded for the 29 mosaics that lacked one, so all 62 shown layers have one. Both Workers find a copy beside each COG, so both sites draw them at once.
+- [ ] Republish the catalog (`publish.py` without `--no-catalog`), which points each Web Mercator item's data at its WebP copy and unpublishes the six hidden Web Mercator items. **Not before production has PR #9** (GitHub `main` is still 371de84): production's `isShown()` accepts only `/cog/` data and would drop every layer.
+- [ ] Then, bilby's decision: delete the lossless Web Mercator COGs and other orphans from R2 (81 objects in the 10 November report). Source-frame rasters stay: they are lossless lookups the click popup reads.
