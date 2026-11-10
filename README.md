@@ -5,11 +5,12 @@ A [topotijdreis.nl](https://www.topotijdreis.nl/)-style time-travel webmap for t
 Drag the year handle on the timeline, or press the play button, to travel through the years.
 On a touch screen, swipe two fingers up or down anywhere on the map to step between the years with a dot, scrolling the timeline as a phone scrolls a list: swipe up to go back in time, down to come forward. A hint says so on the first visit.
 The arrow keys do the same on a keyboard.
-The map stays flat: the two-finger swipe that would tilt it into an oblique view changes the year instead, and pinching still zooms.
-The handle can rest on any year.
+The map stays flat and north stays up: it cannot be tilted or turned, the two-finger swipe that would tilt it changes the year instead, and pinching still zooms.
 A magenta dot marks each year with a mosaic that covers more than 30% of the view, or that fits wholly inside it, so the dots change as the map moves.
-The map shows the year of the handle's dot, or of the nearest dot below it, and every mosaic of that year in view, the sharpest on top.
-Nothing older shows through: wherever that year has no photograph, a dark grey map of today's Canberra shows instead.
+Clicking or dragging on the timeline snaps the handle to the nearest dot; halfway between two, it takes the older.
+The map shows that year's mosaics in view, the sharpest on top, and no other year's.
+Moving the map never changes the year, so the map can be panned clear of the year's photographs; wherever that year has none, a dark grey map of today's Canberra shows instead.
+A gentle light shading on that grey map marks where some other year has a photograph, and the map will not pan more than a tenth beyond the shaded region.
 A dot turns grey when the map is zoomed in past that year's sharpest photographs in view, so that each of their pixels is wider than a pixel of the screen; the handle turns grey the same way for what is drawn.
 The present day, at the top of the timeline, is Esri World Imagery.
 The page is dark throughout: a charcoal map, timeline, map buttons, search box, click popup and photograph viewer, with magenta for the dots and the handle, and a raised light grey play button.
@@ -49,6 +50,7 @@ The credit line at the bottom names only what is on screen, with a link to each 
   [docs/r2-inventory.md](docs/r2-inventory.md) is the register of what is in it.
 
 For each year and view the page draws one year's mosaics, and only those in view.
+The shaded coverage is the union of every mosaic's footprint, worked out in a worker (`src/coverage.worker.js`, with [polygon-clipping](https://github.com/mfogel/polygon-clipping)) so the page does not stall while it is.
 [docs/timeline-plan.md](docs/timeline-plan.md) has the original design, in which older years filled the gaps; that is no longer so.
 From the browser console, `hapmap.stack()` lists what is drawn.
 

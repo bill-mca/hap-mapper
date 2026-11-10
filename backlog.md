@@ -128,3 +128,14 @@ bilby's call (22 October 2026), on branch `feat/timeline-gestures`: no oblique 3
 - [x] Two fingers side by side, swiped up or down together, step between the years with a dot, 40 px a year, scrolling like a list (up is back in time); the map holds still while they do, and a pinch still zooms.
 - [x] A one-time hint on touch screens.
 - [ ] bilby: try it on a real phone; the step size and direction are `SWIPE_STEP_PX` and `isYearSwipe` in `src/main.js`.
+
+## North up, a year that holds, and the coverage shaded
+
+bilby's call (10 November 2026), on branch `feat/snap-and-coverage`.
+
+- [x] North always up: no turning by mouse, touch or keyboard.
+- [x] Clicking or dragging on the timeline snaps to the nearest year with a dot, the older of two equally near.
+- [x] Moving the map never changes the year, and no older year fills in for it: where the year has nothing in view, the backdrop shows.
+- [x] A gentle light shading over the backdrop where any year has a photograph, the union of the footprints, worked out in a worker.
+- [x] The map will not pan more than a tenth of the coverage's size beyond it.
+- [ ] bilby: try it on hapmap-dev (version d0261adf); the shading's strength is `COVERAGE_FILL` and `COVERAGE_EDGE` in `src/main.js`.
