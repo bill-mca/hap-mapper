@@ -491,10 +491,11 @@ var COVERAGE_EDGE = {
     paint: { 'line-color': '#ffffff', 'line-opacity': 0.25, 'line-width': 1 }
 };
 
-// Each side is padded by a tenth of the coverage's width or height, so
-// the edge of the photographs never sits flush against the edge of the
-// screen, nor hides under the timeline.
-var COVERAGE_PAD = 0.1;
+// Each side is padded by 0.7 of the coverage's width or height, so the
+// map pans a good way past the edge of the photographs and zooms out
+// one level further than the coverage alone would allow: 2.4 times its
+// size in all, twice the 1.2 times it first had.
+var COVERAGE_PAD = 0.7;
 
 function lockToCoverage() {
     if (!MOSAICS.length) return;

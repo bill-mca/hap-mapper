@@ -137,6 +137,6 @@ bilby's call (10 November 2026), on branch `feat/snap-and-coverage`.
 - [x] Clicking or dragging on the timeline snaps to the nearest year with a dot, the older of two equally near.
 - [x] Moving the map never changes the year, and no older year fills in for it: where the year has nothing in view, the backdrop shows.
 - [x] A gentle light shading over the backdrop where any year has a photograph, the union of the footprints, worked out in a worker.
-- [x] The map will not pan more than a tenth of the coverage's size beyond it.
+- [x] The map will not pan far beyond it: 0.7 of the coverage's size each side, one zoom level out from the tenth it started with (bilby, 10 November 2026).
 - [ ] bilby: try it on hapmap-dev (version fb39023e); the shading's strength is `COVERAGE_FILL` and `COVERAGE_EDGE` in `src/main.js`.- [x] No loading spinner (bilby, 10 November 2026).
 - [x] Play fetches ahead: every mosaic of every year with a dot in view is kept visible at opacity 0 while playback runs, so MapLibre loads its tiles without drawing them; all 24 in the default view load within 6 s on hectar.
