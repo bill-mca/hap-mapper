@@ -138,8 +138,9 @@ bilby's call (10 November 2026), on branch `feat/snap-and-coverage`.
 - [x] Moving the map never changes the year, and no older year fills in for it: where the year has nothing in view, the backdrop shows.
 - [x] A gentle light shading over the backdrop where any year has a photograph, the union of the footprints, worked out in a worker.
 - [x] The map will not pan far beyond it: 0.7 of the coverage's size each side, one zoom level out from the tenth it started with (bilby, 10 November 2026).
-- [ ] bilby: try it on hapmap-dev (version fb39023e); the shading's strength is `COVERAGE_FILL` and `COVERAGE_EDGE` in `src/main.js`.- [x] No loading spinner (bilby, 10 November 2026).
+- [x] No loading spinner (bilby, 10 November 2026).
 - [x] Play fetches ahead: every mosaic of every year with a dot in view is kept visible at opacity 0 while playback runs, so MapLibre loads its tiles without drawing them; all 24 in the default view load within 6 s on hectar.
+- [x] bilby tried it on hapmap-dev and was happy (27 November 2026); it went to production then. The shading's strength is `COVERAGE_FILL` and `COVERAGE_EDGE` in `src/main.js`.
 
 ## Every mosaic lossless on its grid, and as WebP for the map
 
@@ -147,5 +148,5 @@ bilby's call (10 November 2026): the catalog holds a lossless COG of each mosaic
 
 - [x] hap-mosaics PR #1 (`feat/web-copies`) brought up to date with the 29 un63 runs and merged: every published Web Mercator item's `r2_key` is under `web/`.
 - [x] `publish.py --no-catalog`: WebP copies made and uploaded for the 29 mosaics that lacked one, so all 62 shown layers have one. Both Workers find a copy beside each COG, so both sites draw them at once.
-- [ ] Republish the catalog (`publish.py` without `--no-catalog`), which points each Web Mercator item's data at its WebP copy and unpublishes the six hidden Web Mercator items. **Not before production has PR #9** (GitHub `main` is still 371de84): production's `isShown()` accepts only `/cog/` data and would drop every layer.
-- [ ] Then, bilby's decision: delete the lossless Web Mercator COGs and other orphans from R2 (81 objects in the 10 November report). Source-frame rasters stay: they are lossless lookups the click popup reads.
+- [x] Republish the catalog (`publish.py` without `--no-catalog`), which points each Web Mercator item's data at its WebP copy and unpublishes the six hidden Web Mercator items. Done 11 November 2026, after production got PR #9; both sites draw all 62 layers from WebP.
+- [ ] Then, bilby's decision: delete the lossless Web Mercator COGs and other orphans from R2 (101 objects in the 11 November report, mostly the lossless Web Mercator COGs). Source-frame rasters stay: they are lossless lookups the click popup reads.
