@@ -79,6 +79,18 @@ Once `hapmap-dev` was showing the v2s, the sixteen v1 objects went: for each yea
 That freed 1.44 GB.
 No site, branch or catalog record referred to them.
 
+### Lossless Web Mercator copies deleted (27 November 2026)
+
+Since 11 November the catalog holds each mosaic twice: a lossless COG on its own grid (GDA2020 / MGA 55, `cog/<name>-7855.tif`) and a lossy WebP copy in Web Mercator (`web/<name>-3857.tif`), which the map draws.
+That left the lossless Web Mercator COG of every shown mosaic with nothing referring to it.
+bilby had the 62 of them deleted on 27 November 2026, freeing 27.1 GB; the largest were 1955 CAC80 (14.36 GB), 1968 (1.14 GB) and branch-b (1.05 GB).
+Their `-3857-source-frame.tif` files stay: the map's click reads them.
+Afterwards both sites drew every year from 1926 to 1992 from `web/` alone, with no failed request.
+
+Still in the bucket with nothing referring to them, awaiting bilby: the Web Mercator COGs of the five hidden benchmark runs (memory-b, memory-c, proof-b, steel-b, steel-c; 0.76 GB with their source-frame files), the superseded 1962–63 v2 and 1985 v1 mosaics and the retired SOC195 1980 COG (10.6 GB), and those ten items' 20 leftover `stac/` records.
+
+The register's tables above date from October and are out of date; `publish.py`'s orphan report and `mosaics.yaml` in hap-mosaics are the current record.
+
 ## How Blag Map georeferences
 
 Six of the files come from Blag Map (`~/repos/blag-map`), so its method is described once here.
