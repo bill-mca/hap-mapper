@@ -128,3 +128,25 @@ bilby's call (22 October 2026), on branch `feat/timeline-gestures`: no oblique 3
 - [x] Two fingers side by side, swiped up or down together, step between the years with a dot, 40 px a year, scrolling like a list (up is back in time); the map holds still while they do, and a pinch still zooms.
 - [x] A one-time hint on touch screens.
 - [ ] bilby: try it on a real phone; the step size and direction are `SWIPE_STEP_PX` and `isYearSwipe` in `src/main.js`.
+
+## North up, a year that holds, and the coverage shaded
+
+bilby's call (10 November 2026), on branch `feat/snap-and-coverage`.
+
+- [x] North always up: no turning by mouse, touch or keyboard.
+- [x] Clicking or dragging on the timeline snaps to the nearest year with a dot, the older of two equally near.
+- [x] Moving the map never changes the year, and no older year fills in for it: where the year has nothing in view, the backdrop shows.
+- [x] A gentle light shading over the backdrop where any year has a photograph, the union of the footprints, worked out in a worker.
+- [x] The map will not pan far beyond it: 0.7 of the coverage's size each side, one zoom level out from the tenth it started with (bilby, 10 November 2026).
+- [x] No loading spinner (bilby, 10 November 2026).
+- [x] Play fetches ahead: every mosaic of every year with a dot in view is kept visible at opacity 0 while playback runs, so MapLibre loads its tiles without drawing them; all 24 in the default view load within 6 s on hectar.
+- [x] bilby tried it on hapmap-dev and was happy (27 November 2026); it went to production then. The shading's strength is `COVERAGE_FILL` and `COVERAGE_EDGE` in `src/main.js`.
+
+## Every mosaic lossless on its grid, and as WebP for the map
+
+bilby's call (10 November 2026): the catalog holds a lossless COG of each mosaic in GDA2020 MGA55 (EPSG:7855) and a lossy WebP copy in Web Mercator, which the map draws.
+
+- [x] hap-mosaics PR #1 (`feat/web-copies`) brought up to date with the 29 un63 runs and merged: every published Web Mercator item's `r2_key` is under `web/`.
+- [x] `publish.py --no-catalog`: WebP copies made and uploaded for the 29 mosaics that lacked one, so all 62 shown layers have one. Both Workers find a copy beside each COG, so both sites draw them at once.
+- [x] Republish the catalog (`publish.py` without `--no-catalog`), which points each Web Mercator item's data at its WebP copy and unpublishes the six hidden Web Mercator items. Done 11 November 2026, after production got PR #9; both sites draw all 62 layers from WebP.
+- [ ] Then, bilby's decision: delete the lossless Web Mercator COGs and other orphans from R2 (101 objects in the 11 November report, mostly the lossless Web Mercator COGs). Source-frame rasters stay: they are lossless lookups the click popup reads.

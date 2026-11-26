@@ -20,43 +20,11 @@ maplibregl.setMaxParallelImageRequests(32);
 // ------------------------------------------------------------------
 var SITE_URL = 'https://hapmap.app';
 
-// ------------------------------------------------------------------
-// The spinner shows while the map is loading tiles or the page is
-// fetching anything itself: the catalog, a search, the photograph
-// behind a click. It waits a moment before showing, so a quick load
-// does not make it flicker.
-// ------------------------------------------------------------------
-var spinner = document.getElementById('spinner');
-var mapBusy = true; // until the map first goes idle
-var pending = 0; // the page's own fetches in flight
-var spinTimer = null;
-
-function setBusy() {
-    if (mapBusy || pending > 0) {
-        if (spinner.hidden && spinTimer === null) {
-            spinTimer = setTimeout(function () { spinner.hidden = false; }, 250);
-        }
-    } else {
-        clearTimeout(spinTimer);
-        spinTimer = null;
-        spinner.hidden = true;
-    }
-}
-
-function busyWhile(promise) {
-    pending++;
-    setBusy();
-    return promise.finally(function () {
-        pending--;
-        setBusy();
-    });
-}
-
 function fetchJson(path) {
-    return busyWhile(fetch(path).then(function (r) {
+    return fetch(path).then(function (r) {
         if (!r.ok) throw new Error(path + ': HTTP ' + r.status);
         return r.json();
-    }));
+    });
 }
 
 // hapmap.app/cog/x.tif -> /cog/x.tif, so either Worker serves it.
@@ -241,9 +209,11 @@ var canberraMap = new maplibregl.Map({
     bounds: [[149.0712015, -35.3140388], [149.1567188, -35.2841504]],
     fitBoundsOptions: { padding: 40 },
     maxZoom: 21,
-    // A flat map: no tilting into an oblique view, by mouse or by touch.
-    // The two-finger swipe that would tilt it changes the year instead.
+    // A flat map with north always up: no tilting into an oblique view
+    // and no turning, by mouse, touch or keyboard. The two-finger swipe
+    // that would tilt it changes the year instead.
     maxPitch: 0,
+    dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
     attributionControl: false,
@@ -257,10 +227,9 @@ var canberraMap = new maplibregl.Map({
     }
 });
 
-// Busy from the first tile asked for until every tile in view has
-// arrived and every fade has finished.
-canberraMap.on('dataloading', function () { mapBusy = true; setBusy(); });
-canberraMap.on('idle', function () { mapBusy = false; setBusy(); });
+// Pinching zooms but does not turn; Shift and the arrow keys do not turn.
+canberraMap.touchZoomRotate.disableRotation();
+canberraMap.keyboard.disableRotation();
 
 canberraMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
 canberraMap.addControl(new maplibregl.GeolocateControl({
@@ -472,6 +441,12 @@ canberraMap.on('load', async function () {
     activeYear = BASE.year;
     canberraMap.addSource('osm', { type: 'vector', url: BACKDROP.url });
     backdropLayers('osm').forEach(function (l) { canberraMap.addLayer(l); });
+    // The coverage shading sits under the present day, which hides it,
+    // and under every mosaic, so it shows only where the year chosen has
+    // no photograph but some other year has.
+    canberraMap.addSource('coverage', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    canberraMap.addLayer(COVERAGE_FILL);
+    canberraMap.addLayer(COVERAGE_EDGE);
     canberraMap.addSource(BASE.layerId, {
         type: 'raster',
         tiles: [BASE.tiles],
@@ -489,11 +464,76 @@ canberraMap.on('load', async function () {
 
     MOSAICS = await mosaicsLoaded;
     YEARS = Array.from(new Set(MOSAICS.map(function (m) { return m.year; })));
+    lockToCoverage();
+    shadeCoverage();
     buildTimeline();
     onView();
     canberraMap.on('move', onMove);
     canberraMap.on('moveend', onView);
 });
+
+// ------------------------------------------------------------------
+// Coverage: where the site has a photograph from any year. The map
+// shades it gently, so that on a year with nothing in view, the way
+// back to the photographs is plain, and it will not pan beyond it.
+// ------------------------------------------------------------------
+var COVERAGE_FILL = {
+    id: 'coverage-fill',
+    type: 'fill',
+    source: 'coverage',
+    paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.07, 'fill-antialias': false }
+};
+var COVERAGE_EDGE = {
+    id: 'coverage-edge',
+    type: 'line',
+    source: 'coverage',
+    layout: { 'line-join': 'round' },
+    paint: { 'line-color': '#ffffff', 'line-opacity': 0.25, 'line-width': 1 }
+};
+
+// Each side is padded by 0.7 of the coverage's width or height, so the
+// map pans a good way past the edge of the photographs and zooms out
+// one level further than the coverage alone would allow: 2.4 times its
+// size in all, twice the 1.2 times it first had.
+var COVERAGE_PAD = 0.7;
+
+function lockToCoverage() {
+    if (!MOSAICS.length) return;
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    MOSAICS.forEach(function (m) {
+        m.footprint.forEach(function (poly) {
+            b[0] = Math.min(b[0], poly.bbox[0]);
+            b[1] = Math.min(b[1], poly.bbox[1]);
+            b[2] = Math.max(b[2], poly.bbox[2]);
+            b[3] = Math.max(b[3], poly.bbox[3]);
+        });
+    });
+    var dx = (b[2] - b[0]) * COVERAGE_PAD;
+    var dy = (b[3] - b[1]) * COVERAGE_PAD;
+    canberraMap.setMaxBounds([[b[0] - dx, b[1] - dy], [b[2] + dx, b[3] + dy]]);
+}
+
+// The union of the footprints is worked out in a worker
+// (src/coverage.worker.js); the shading appears when it is done.
+function shadeCoverage() {
+    if (!MOSAICS.length) return;
+    var worker = new Worker(new URL('./coverage.worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = function (e) {
+        worker.terminate();
+        canberraMap.getSource('coverage').setData({
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'MultiPolygon', coordinates: e.data }
+        });
+    };
+    worker.onerror = function (err) {
+        worker.terminate();
+        console.warn('No coverage shading:', err.message);
+    };
+    worker.postMessage(MOSAICS.flatMap(function (m) {
+        return m.footprint.map(function (poly) { return poly.rings; });
+    }));
+}
 
 // While the map moves, the dots and the stack follow it a few times a
 // second, so a layer newly in view starts loading before the map stops.
@@ -516,6 +556,7 @@ function onView() {
     updateDots();
     drawStack();
     prefetchInView();
+    if (playTimer !== null) warmUp();
 }
 
 // ------------------------------------------------------------------
@@ -589,17 +630,14 @@ function earnsDot(m) {
     return m.share > DOT_SHARE || m.fits;
 }
 
-// What to draw. For the chosen year, the newest year at or before it
-// with a dot, and every one of that year's mosaics in view, the
-// sharpest on top. Nothing older shows through: where that year has no
-// photograph, the map is charcoal.
+// What to draw: every mosaic of the chosen year in view, the sharpest
+// on top, and nothing from any other year. The year stays put as the
+// map moves, so where that year has no photograph, or the map has been
+// panned clear of it, the backdrop shows.
 function stackFor(year) {
     if (year >= BASE.year) return [];
-    var earlier = litYears.filter(function (y) { return y <= year; });
-    if (!earlier.length) return [];
-    var shown = earlier[earlier.length - 1];
     // MOSAICS is sorted sharpest first within a year: top first.
-    return MOSAICS.filter(function (m) { return m.year === shown && inViewNow(m); });
+    return MOSAICS.filter(function (m) { return m.year === year && inViewNow(m); });
 }
 
 // A mosaic's source and layer are made the first time it is drawn, so
@@ -635,7 +673,7 @@ function fade(layer, opacity) {
     } else {
         canberraMap.setPaintProperty(layer.layerId, 'raster-opacity', 0);
         layer.hideTimer = setTimeout(function () {
-            canberraMap.setLayoutProperty(layer.layerId, 'visibility', 'none');
+            if (!warm.has(layer)) canberraMap.setLayoutProperty(layer.layerId, 'visibility', 'none');
         }, FADE_MS);
     }
 }
@@ -664,6 +702,7 @@ window.hapmap = {
     map: canberraMap,
     setYear: function (year) { setYear(year); },
     stack: function () { return stack.map(function (m) { return m.id; }); },
+    warm: function () { return Array.from(warm, function (m) { return m.id; }); },
     mosaics: function () { return MOSAICS; }
 };
 
@@ -707,9 +746,11 @@ function renderAttribution() {
 }
 
 // ------------------------------------------------------------------
-// Timeline. The handle can rest on any year; a dot marks each year
-// with a mosaic that fills enough of the view (see earnsDot), and the
-// dots follow the map as it moves.
+// Timeline. A dot marks each year with a mosaic that fills enough of
+// the view (see earnsDot), and the dots follow the map as it moves.
+// Choosing a year snaps the handle to the nearest dot; moving the map
+// never changes the year, so the handle can be left on a year whose
+// dot has gone.
 // ------------------------------------------------------------------
 var TIMELINE_MIN = 1920;
 var TIMELINE_MAX = 2030;
@@ -796,8 +837,19 @@ function updateHandle(year) {
     handle.textContent = String(clampYear(year));
 }
 
+// The year with a dot nearest to `year`, counted in whole years;
+// between two equally near, the older.
+function snapYear(year) {
+    year = Math.round(year);
+    var best = litYears[0];
+    litYears.forEach(function (y) {
+        if (Math.abs(y - year) < Math.abs(best - year)) best = y;
+    });
+    return best;
+}
+
 function setYear(year) {
-    year = clampYear(year);
+    year = snapYear(year);
     updateHandle(year);
     if (year === activeYear) return;
     activeYear = year;
@@ -805,20 +857,12 @@ function setYear(year) {
     drawStack();
 }
 
-// Dragging: the handle follows the pointer, the map changes at each
-// whole year, and the handle settles on that year on release.
+// Dragging: the handle jumps from dot to dot, to the one nearest the
+// pointer, and the map changes with it.
 var dragging = false;
 
 function onPointerMove(e) {
-    if (!dragging) return;
-    var year = offsetToYear(e.clientY);
-    handle.style.top = yearToPercent(year) + '%';
-    handle.textContent = String(clampYear(year));
-    if (clampYear(year) !== activeYear) {
-        activeYear = clampYear(year);
-        closeFrame();
-        drawStack();
-    }
+    if (dragging) setYear(offsetToYear(e.clientY));
 }
 
 function onPointerUp() {
@@ -968,10 +1012,42 @@ var gestureHint = document.getElementById('gesture-hint');
 // ------------------------------------------------------------------
 var playTimer = null;
 
+// While it plays, every mosaic of every year with a dot in view is kept
+// "warm": visible at opacity 0, which MapLibre loads tiles for but does
+// not draw. So pressing play starts fetching every year at once, oldest
+// first, as playback will reach them, and each year is ready, or nearly,
+// by its turn. The warm set follows the map when it moves, and goes
+// when playback stops.
+var warm = new Set();
+
+function warmUp() {
+    var lit = new Set(litYears);
+    var next = MOSAICS.filter(function (m) { return lit.has(m.year) && inViewNow(m); });
+    warm.forEach(function (m) {
+        if (next.indexOf(m) >= 0) return;
+        warm.delete(m);
+        if (stack.indexOf(m) < 0) fade(m, 0);
+    });
+    // MOSAICS is oldest first, the order playback runs in.
+    next.forEach(function (m) {
+        warm.add(m);
+        ensureLayer(m);
+        clearTimeout(m.hideTimer);
+        canberraMap.setLayoutProperty(m.layerId, 'visibility', 'visible');
+    });
+}
+
+function coolDown() {
+    var was = Array.from(warm);
+    warm.clear();
+    was.forEach(function (m) { if (stack.indexOf(m) < 0) fade(m, 0); });
+}
+
 function stopPlayback() {
     if (playTimer !== null) {
         clearInterval(playTimer);
         playTimer = null;
+        coolDown();
         playBtn.innerHTML = '&#9654;';
         playBtn.title = 'Play through the years';
     }
@@ -984,6 +1060,7 @@ playBtn.addEventListener('click', function () {
     }
     playBtn.innerHTML = '&#10074;&#10074;';
     playBtn.title = 'Pause';
+    warmUp();
     // Start from the oldest year here, then step forward on each tick
     setYear(litYears[0]);
     playTimer = setInterval(function () {
@@ -1055,7 +1132,7 @@ canberraMap.on('click', async function (e) {
         .setHTML('<div class="frame-pop"><p class="muted">Looking…</p></div>').addTo(canberraMap);
     var mine = popup;
     try {
-        var html = layer.sourceFrame ? await busyWhile(framePopup(layer, e.lngLat)) : layerPopup(layer);
+        var html = layer.sourceFrame ? await framePopup(layer, e.lngLat) : layerPopup(layer);
         if (mine === popup) popup.setHTML(html);
     } catch (err) {
         console.error(err);
@@ -1126,7 +1203,6 @@ async function openPhoto() {
             (record.properties['hap:scan_size'] ? ' (' + esc(record.properties['hap:scan_size']) + ').' : '.');
     }
     document.getElementById('photo-caption').innerHTML = caption;
-    busyWhile(new Promise(function (done) { photoImg.onload = photoImg.onerror = done; }));
     photoImg.src = preview;
     photoImg.alt = s.frame.title;
     photoLink.href = preview;
