@@ -87,7 +87,17 @@ bilby had the 62 of them deleted on 27 November 2026, freeing 27.1 GB; the large
 Their `-3857-source-frame.tif` files stay: the map's click reads them.
 Afterwards both sites drew every year from 1926 to 1992 from `web/` alone, with no failed request.
 
-Still in the bucket with nothing referring to them, awaiting bilby: the Web Mercator COGs of the five hidden benchmark runs (memory-b, memory-c, proof-b, steel-b, steel-c; 0.76 GB with their source-frame files), the superseded 1962–63 v2 and 1985 v1 mosaics and the retired SOC195 1980 COG (10.6 GB), and those ten items' 20 leftover `stac/` records.
+### One run per benchmark site, and SOC195 gone (27 November 2026)
+
+Three sites had several runs of the same frames.
+Compared pixel for pixel, memory-a and memory-b were the same mosaic, as were steel-a and steel-b: the same frames, Blag Map release and settings, run twice under two names.
+The -c runs, and proof-b, were un63's checks of the 2 m regional reference on Blag Map 0.4.1; they sit a median 3 m from the first runs, under a pixel, in a slightly different tone.
+bilby's rule: keep the newest unless it covers less. So memory-c and steel-c replaced memory-a and steel-a on the map, and proof-a stays, since proof-b left out three frames near Parliament House.
+The catalog marks the other five superseded (hap-mosaics PR #3), and their 45 objects went, with the retired SOC195 1980 COG and the lossless Web Mercator COGs of memory-c and steel-c: 10.3 GB.
+SOC195 is still on hectar, in `~/hap-mosaics/derived/`.
+Both sites then drew all 34 years from `web/`, with no failed request.
+
+Still in the bucket with nothing referring to them, awaiting bilby: the superseded 1962–63 v2 and 1985 v1 mosaics (2.0 GB) and their 8 leftover `stac/` records.
 
 The register's tables above date from October and are out of date; `publish.py`'s orphan report and `mosaics.yaml` in hap-mosaics are the current record.
 

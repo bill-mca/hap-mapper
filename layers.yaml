@@ -12,13 +12,10 @@
 # to `hapmap-dev`).
 
 # Mosaics in the catalog that the site does not show, by item ID.
-exclude:
-  # Eight times sharper than the Blag Map 1980 mosaic but worse placed and
-  # seamier; as the sharpest 1980 mosaic it would sit on top across Canberra.
-  - canberra-1980-soc195-3857
-# The sites that had several runs of the same frames (memory, proof, steel)
-# now have one each in the catalog: bilby kept the newest unless it covered
-# less (27 November 2026), so memory-c, proof-a and steel-c.
+# Empty since 27 November 2026: the catalog itself now leaves out what the
+# site should not show (the SOC195 1980 mosaic is retired, and the benchmark
+# sites memory, proof and steel keep one run each: memory-c, proof-a, steel-c).
+exclude: []
 
 # The present day, the newest year on the timeline; not in the catalog.
 base:
