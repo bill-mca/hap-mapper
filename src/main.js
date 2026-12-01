@@ -195,19 +195,38 @@ var BACKDROP = null;
 // Charcoal until the backdrop's first tiles arrive.
 var NO_DATA = '#2a2c2e';
 
+// ------------------------------------------------------------------
+// The view in the address, to share: #T/Z/X/Y, that is year, zoom,
+// longitude and latitude, as in #1955/15.20/149.12880/-35.29340.
+// The page reads it on arrival and whenever it is edited, and keeps it
+// up to date as the map moves or the year changes, without adding to
+// the browser's history.
+// ------------------------------------------------------------------
+function readHash() {
+    var m = /^#(\d{4})\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(location.hash);
+    if (!m) return null;
+    var view = { year: +m[1], zoom: +m[2], lng: +m[3], lat: +m[4] };
+    if (Math.abs(view.lng) > 180 || Math.abs(view.lat) > 85) return null;
+    return view;
+}
+
+var SHARED = readHash();
+
 var MOSAICS = []; // every mosaic shown, oldest first
 var YEARS = []; // the years they start in
 
 // ------------------------------------------------------------------
 // Map setup. The map starts at once, before anything has been fetched.
 // ------------------------------------------------------------------
-var canberraMap = new maplibregl.Map({
+// Default view: all of Lake Burley Griffin, Scrivener Dam to the
+// Molonglo Reach (bbox via Nominatim), padded so the shoreline isn't
+// flush against the edges. An address with a view in it starts there.
+var START = SHARED
+    ? { center: [SHARED.lng, SHARED.lat], zoom: SHARED.zoom }
+    : { bounds: [[149.0712015, -35.3140388], [149.1567188, -35.2841504]], fitBoundsOptions: { padding: 40 } };
+
+var canberraMap = new maplibregl.Map(Object.assign({
     container: 'map',
-    // Default view: all of Lake Burley Griffin, Scrivener Dam to the
-    // Molonglo Reach (bbox via Nominatim), padded so the shoreline
-    // isn't flush against the edges.
-    bounds: [[149.0712015, -35.3140388], [149.1567188, -35.2841504]],
-    fitBoundsOptions: { padding: 40 },
     maxZoom: 21,
     // A flat map with north always up: no tilting into an oblique view
     // and no turning, by mouse, touch or keyboard. The two-finger swipe
@@ -225,7 +244,7 @@ var canberraMap = new maplibregl.Map({
             { id: 'background', type: 'background', paint: { 'background-color': NO_DATA } }
         ]
     }
-});
+}, START));
 
 // Pinching zooms but does not turn; Shift and the arrow keys do not turn.
 canberraMap.touchZoomRotate.disableRotation();
@@ -341,12 +360,13 @@ var OVERLAY_LAYERS = overlayLayers('osm');
 // present day, below the overlay and the labels.
 var ABOVE_PHOTOS = OVERLAY_LAYERS[0].id;
 
-// A button that shows or hides a set of layers. The page remembers the
-// choice in the browser, under `key`.
+// A button that shows or hides a set of layers. Given a `key`, the page
+// remembers the choice in the browser under it; given none, the switch
+// starts as `onByDefault` on every visit.
 function layerSwitch(key, onByDefault, layers, html, title) {
     var sw = { on: onByDefault, layers: layers, button: document.createElement('button') };
     try {
-        var saved = localStorage.getItem(key);
+        var saved = key && localStorage.getItem(key);
         if (saved) sw.on = saved === 'on';
     } catch (e) { /* storage blocked */ }
     var b = sw.button;
@@ -358,7 +378,9 @@ function layerSwitch(key, onByDefault, layers, html, title) {
     b.setAttribute('aria-pressed', String(sw.on));
     b.addEventListener('click', function () {
         sw.on = !sw.on;
-        try { localStorage.setItem(key, sw.on ? 'on' : 'off'); } catch (e) { /* storage blocked */ }
+        if (key) {
+            try { localStorage.setItem(key, sw.on ? 'on' : 'off'); } catch (e) { /* storage blocked */ }
+        }
         layers.forEach(function (l) {
             if (canberraMap.getLayer(l.id)) canberraMap.setLayoutProperty(l.id, 'visibility', sw.on ? 'visible' : 'none');
         });
@@ -377,8 +399,12 @@ function addSwitched(sw) {
     });
 }
 
+// The old remembered overlay choice is no longer read; tidy it away.
+try { localStorage.removeItem('hapmap-overlay'); } catch (e) { /* storage blocked */ }
+
 var labels = layerSwitch('hapmap-labels', true, LABEL_LAYERS, 'Aa', 'Place names');
-var overlay = layerSwitch('hapmap-overlay', false, OVERLAY_LAYERS,
+// The overlay starts off on every visit, whatever was chosen last time.
+var overlay = layerSwitch(null, false, OVERLAY_LAYERS,
     '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
     '<path d="M3 16 L17 4"/><path d="M5 3 L15 17"/><path d="M2 9 q2.5 -2 5 0 t5 0" stroke-width="1.5"/></svg>',
     'Roads and water over the photographs');
@@ -467,10 +493,39 @@ canberraMap.on('load', async function () {
     lockToCoverage();
     shadeCoverage();
     buildTimeline();
+    if (SHARED) {
+        // Start on the shared year, or the nearest with a dot in view.
+        sampleView();
+        updateDots();
+        activeYear = snapYear(SHARED.year);
+        updateHandle(activeYear);
+    }
     onView();
     canberraMap.on('move', onMove);
     canberraMap.on('moveend', onView);
+    window.addEventListener('hashchange', followHash);
 });
+
+// Write the view into the address. Five decimal places is about a metre.
+function writeHash() {
+    var c = canberraMap.getCenter();
+    var hash = '#' + activeYear + '/' + canberraMap.getZoom().toFixed(2) + '/' +
+        c.lng.toFixed(5) + '/' + c.lat.toFixed(5);
+    if (hash === location.hash) return;
+    // Safari refuses more than about a hundred of these in thirty seconds.
+    try { history.replaceState(history.state, '', hash); } catch (e) { /* too many */ }
+}
+
+// Someone edited the address, or followed a link to another view.
+function followHash() {
+    var view = readHash();
+    if (!view) return;
+    canberraMap.jumpTo({ center: [view.lng, view.lat], zoom: view.zoom });
+    sampleView();
+    updateDots();
+    setYear(view.year);
+    writeHash();
+}
 
 // ------------------------------------------------------------------
 // Coverage: where the site has a photograph from any year. The map
@@ -557,6 +612,7 @@ function onView() {
     drawStack();
     prefetchInView();
     if (playTimer !== null) warmUp();
+    writeHash();
 }
 
 // ------------------------------------------------------------------
@@ -855,6 +911,7 @@ function setYear(year) {
     activeYear = year;
     closeFrame();
     drawStack();
+    writeHash();
 }
 
 // Dragging: the handle jumps from dot to dot, to the one nearest the

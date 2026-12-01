@@ -23,7 +23,11 @@ Today's place, street and water names from OpenStreetMap are written over every 
 The dark grey map comes from the same tiles, drawn by [`src/vector-map.js`](src/vector-map.js) in the greys of Esri's Dark Gray Canvas, which it replaced; it draws no names, so the labels are the only ones on the map.
 The **Aa** button under the zoom buttons hides them, and the page remembers the choice.
 The roads button below it lays today's roads, rail, building footprints, lakes and rivers over the year's photographs, light and semi-transparent so the photograph shows through; with the labels on too, it makes a hybrid map of the past.
-It starts off, and the page remembers it too.
+It starts off on every visit; the page does not remember it.
+
+The address keeps the view, to share: `#T/Z/X/Y`, that is year, zoom, longitude and latitude, as in `https://hapmap.app/#1955/15.00/149.13000/-35.29500`.
+It follows the map as it moves and the year as it changes, without adding to the browser's history.
+Opening such an address starts there, on that year or the nearest with a dot in view; editing it moves the map.
 
 Click the map to see which photograph that spot came from and the day it was flown.
 "View photograph" opens GA's preview of it, with a link to download the full scan; clicking the preview opens it in a new tab.

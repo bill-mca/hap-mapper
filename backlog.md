@@ -152,3 +152,11 @@ bilby's call (10 November 2026): the catalog holds a lossless COG of each mosaic
 - [x] Delete the 62 lossless Web Mercator COGs of the shown mosaics from R2, 27.1 GB (bilby, 27 November 2026). Source-frame rasters stay: they are lossless lookups the click popup reads. Both sites checked after: every year draws from `web/`.
 - [x] One run per benchmark site: memory-c, proof-a, steel-c (bilby, 27 November 2026: the newest unless it covers less). The other five runs, SOC195 and the -c runs' lossless Web Mercator COGs deleted, 10.3 GB.
 - [ ] bilby's decision: the superseded 1962–63 v2 and 1985 v1 mosaics (16 objects, 2.0 GB).
+
+## A view to share, and the overlay off
+
+bilby's call (1 December 2026), on branch `feat/share-url`.
+
+- [x] The roads overlay starts off on every visit; the page no longer remembers it (the labels still do).
+- [x] The address holds the view as `#T/Z/X/Y` (year, zoom, longitude, latitude), kept up to date with `history.replaceState`, read on arrival and on `hashchange`.
+- [ ] bilby tries it on hapmap-dev.
