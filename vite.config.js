@@ -28,10 +28,6 @@ export default defineConfig({
         emptyOutDir: true,
         target: 'es2022',
         chunkSizeWarningLimit: 1500,
-        // Two pages: the map, and the about page, served at /about.
-        rollupOptions: {
-            input: { main: 'index.html', about: 'about.html' },
-        },
     },
     worker: {
         format: 'es',

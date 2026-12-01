@@ -29,11 +29,6 @@ The address keeps the view, to share: `#T/Z/X/Y`, that is year, zoom, longitude 
 It follows the map as it moves and the year as it changes, without adding to the browser's history.
 Opening such an address starts there, on that year or the nearest with a dot in view; editing it moves the map.
 
-The **?** button under the locate button opens a brief overview, titled with a link to the about page, [`about.html`](about.html), served at `/about`.
-The about page describes the record, the research question, how the mosaics are made, the catalogue and the licence, with quiet GitHub-marked links at the bottom to bilby's GitHub and the blag-map and hap-mapper repositories.
-It is set in the dark style of bilby's slide decks (slide-publisher): Lato headings on a magenta rule, Noto Serif text, Liberation Mono labels, under a cover cut from the deck's aerial photograph (`public/about-cover.jpg`); the overview borrows its heading and text faces, fetched only when the **?** button is reached for.
-Wherever the credit line names hapmap, the name links to the about page.
-
 Click the map to see which photograph that spot came from and the day it was flown.
 "View photograph" opens GA's preview of it, with a link to download the full scan; clicking the preview opens it in a new tab.
 The credit line at the bottom names only what is on screen, with a link to each mosaic's catalog record.
