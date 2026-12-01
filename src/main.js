@@ -250,7 +250,8 @@ var canberraMap = new maplibregl.Map(Object.assign({
 canberraMap.touchZoomRotate.disableRotation();
 canberraMap.keyboard.disableRotation();
 
-canberraMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+// No zoom buttons: everyone pinches, scrolls or double-clicks (bilby,
+// 1 December 2026). The locate button is the first control.
 canberraMap.addControl(new maplibregl.GeolocateControl({
     positionOptions: { enableHighAccuracy: true },
     trackUserLocation: true,

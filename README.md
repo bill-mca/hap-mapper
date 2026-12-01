@@ -5,6 +5,7 @@ A [topotijdreis.nl](https://www.topotijdreis.nl/)-style time-travel webmap for t
 Drag the year handle on the timeline, or press the play button, to travel through the years.
 On a touch screen, swipe two fingers up or down anywhere on the map to step between the years with a dot, scrolling the timeline as a phone scrolls a list: swipe up to go back in time, down to come forward. A hint says so on the first visit.
 The arrow keys do the same on a keyboard.
+There are no zoom buttons: pinch, scroll or double-click to zoom.
 The map stays flat and north stays up: it cannot be tilted or turned, the two-finger swipe that would tilt it changes the year instead, and pinching still zooms.
 A magenta dot marks each year with a mosaic that covers more than 30% of the view, or that fits wholly inside it, so the dots change as the map moves.
 Clicking or dragging on the timeline snaps the handle to the nearest dot; halfway between two, it takes the older.
@@ -21,7 +22,7 @@ Pressing play starts fetching every year with a dot in view at once, oldest firs
 The search box at the top finds a present-day place through Nominatim, using MapLibre's geocoder plugin, and flies the map there.
 Today's place, street and water names from OpenStreetMap are written over every year, from OpenFreeMap's vector tiles: light text in a dark halo, so it reads over any photograph.
 The dark grey map comes from the same tiles, drawn by [`src/vector-map.js`](src/vector-map.js) in the greys of Esri's Dark Gray Canvas, which it replaced; it draws no names, so the labels are the only ones on the map.
-The **Aa** button under the zoom buttons hides them, and the page remembers the choice.
+The **Aa** button under the locate button hides them, and the page remembers the choice.
 The roads button below it lays today's roads, rail, building footprints, lakes and rivers over the year's photographs, light and semi-transparent so the photograph shows through; with the labels on too, it makes a hybrid map of the past.
 It starts off on every visit; the page does not remember it.
 
