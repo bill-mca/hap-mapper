@@ -281,7 +281,19 @@ function showAbout(open) {
     }
 }
 
-aboutBtn.addEventListener('click', function () { showAbout(aboutPop.hidden); });
+// The overview's fonts, fetched only once someone reaches for the button.
+var aboutFonts = null;
+function loadAboutFonts() {
+    if (aboutFonts) return;
+    aboutFonts = document.createElement('link');
+    aboutFonts.rel = 'stylesheet';
+    aboutFonts.href = 'https://fonts.googleapis.com/css2?family=Lato:wght@400&family=Noto+Serif:wght@400&display=swap';
+    document.head.appendChild(aboutFonts);
+}
+
+aboutBtn.addEventListener('pointerenter', loadAboutFonts);
+aboutBtn.addEventListener('focus', loadAboutFonts);
+aboutBtn.addEventListener('click', function () { loadAboutFonts(); showAbout(aboutPop.hidden); });
 document.addEventListener('pointerdown', function (e) {
     if (!aboutPop.hidden && !aboutPop.contains(e.target) && e.target !== aboutBtn) showAbout(false);
 });

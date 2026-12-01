@@ -5,33 +5,74 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="About hapmap.app: exploring Australia's historical aerial photography">
+
+    <!-- The type of bilby's slide decks (slide-publisher): Lato for
+         headings, Noto Serif for reading, Liberation Mono for labels. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+
     <style>
+        @font-face {
+            font-family: 'Liberation Mono';
+            src: local('Liberation Mono'), url('/fonts/LiberationMono-Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* The slide decks' dark theme */
         :root {
-            --hap-accent: #e6198a;
-            --hap-charcoal: #2a2c2e;
-            --hap-charcoal-light: #3a3d41;
-            --hap-ink-light: #d5d8dc;
-            --hap-ink-muted: #9aa0a7;
-            --hap-ink-faint: #6e737a;
+            --accent: #B5006E;
+            --dark: #0a0a0a;
+            --text: #d8d8d8;
+            --text-heading: #ffffff;
+            --mid-grey: #555555;
+            --lt-grey: #1a1a1a;
             color-scheme: dark;
         }
 
         body {
             margin: 0;
-            background: var(--hap-charcoal);
-            color: var(--hap-ink-light);
-            font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            font: 17px/1.6 'Noto Serif', Georgia, serif;
         }
 
-        main {
-            max-width: 38rem;
-            margin: 0 auto;
-            padding: 2.5rem 16px 1.5rem;
+        /* ---- Cover: a photograph, darkened, with a black band at its foot ---- */
+        .cover {
+            position: relative;
+            height: min(62vh, 480px);
+            min-height: 320px;
+            overflow: hidden;
+            background: #000 url('/about-cover.jpg') center / cover no-repeat;
+        }
+
+        .cover::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+        }
+
+        .cover::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 46%;
+            background: rgba(0, 0, 0, 0.9);
         }
 
         .back {
-            font-size: 14px;
-            color: var(--hap-ink-muted);
+            position: absolute;
+            z-index: 2;
+            top: 16px;
+            left: 16px;
+            font: 400 13px/1 'Lato', sans-serif;
+            letter-spacing: 0.02em;
+            color: #bbb;
             text-decoration: none;
         }
 
@@ -39,30 +80,61 @@
             color: #fff;
         }
 
+        .cover-content {
+            position: absolute;
+            z-index: 2;
+            left: 0;
+            right: 0;
+            bottom: 9%;
+            max-width: 42rem;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .label {
+            margin: 0 0 0.8rem;
+            font: 400 0.7rem/1.4 'Liberation Mono', monospace;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
         h1 {
-            margin: 1.5rem 0 0;
-            font: 600 2.2rem/1.2 Georgia, serif;
+            margin: 0 0 0.8rem;
+            font: 300 clamp(2.2rem, 7vw, 3.2rem)/1.15 'Lato', sans-serif;
             color: #fff;
         }
 
         .subtitle {
-            margin: 0.3rem 0 2rem;
-            color: var(--hap-ink-muted);
+            margin: 0;
+            font: 400 0.9rem/1.5 'Liberation Mono', monospace;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+        }
+
+        /* ---- Body: deck headings with the magenta rule ---- */
+        main {
+            max-width: 42rem;
+            margin: 0 auto;
+            padding: 1rem 16px 1rem;
         }
 
         h2 {
-            margin: 2rem 0 0.5rem;
-            font: 600 1.2rem/1.3 Georgia, serif;
-            color: #fff;
+            margin: 3rem 0 1.4rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1.5px solid var(--accent);
+            font: 400 1.5rem/1.3 'Lato', sans-serif;
+            color: var(--text-heading);
         }
 
         p {
-            margin: 0 0 1rem;
+            margin: 0 0 1.1rem;
         }
 
         a {
-            color: var(--hap-ink-light);
-            text-decoration-color: var(--hap-accent);
+            color: var(--text);
+            text-decoration-color: var(--accent);
+            text-decoration-thickness: 1.5px;
             text-underline-offset: 3px;
         }
 
@@ -70,48 +142,97 @@
             color: #fff;
         }
 
+        /* The research question, as the deck sets it: a label, then the
+           question large and light */
+        .question {
+            margin: 3rem 0 2.4rem;
+            padding: 2rem 0;
+            border-top: 1px solid var(--lt-grey);
+            border-bottom: 1px solid var(--lt-grey);
+        }
+
+        .question blockquote {
+            margin: 0;
+            font: 300 clamp(1.35rem, 4vw, 1.75rem)/1.45 'Lato', sans-serif;
+            color: #fff;
+        }
+
+        /* ---- Footer: quiet links, each with GitHub's mark ---- */
         footer {
-            max-width: 38rem;
-            margin: 2rem auto 0;
-            padding: 1rem 16px 2rem;
-            border-top: 1px solid var(--hap-charcoal-light);
-            font-size: 13px;
-            color: var(--hap-ink-faint);
+            max-width: 42rem;
+            margin: 2.5rem auto 0;
+            padding: 1.2rem 16px 2.5rem;
+            border-top: 1px solid var(--lt-grey);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.6rem;
+            font: 400 13px/1 'Lato', sans-serif;
         }
 
         footer a {
-            color: var(--hap-ink-faint);
-            text-decoration-color: var(--hap-ink-faint);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--mid-grey);
+            text-decoration: none;
         }
 
         footer a:hover {
-            color: var(--hap-ink-muted);
+            color: var(--text);
+        }
+
+        footer svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
         }
     </style>
 </head>
 
 <body>
-    <main>
+    <!-- GitHub's mark (Octicons mark-github) -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <symbol id="github" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol>
+    </svg>
+
+    <header class="cover">
         <a class="back" id="back" href="/">&larr; Back to the map</a>
+        <div class="cover-content">
+            <p class="label">About</p>
+            <h1>hapmap.app</h1>
+            <p class="subtitle">Exploring Australia's historical aerial photography</p>
+        </div>
+    </header>
 
-        <h1>hapmap.app</h1>
-        <p class="subtitle">Exploring Australia's historical aerial photography</p>
-
+    <main>
+        <h2>A valuable, underused record</h2>
         <p>
             Since the 1920s, survey aircraft have photographed Australia straight down, frame after frame, run after run.
-            Geoscience Australia keeps those photographs, scanned and free to use.
-            Together they are a record of how the country has changed: paddocks becoming suburbs, a river becoming a lake, a bush capital filling in.
+            The photographs are one of the country's largest environmental records, and Geoscience Australia keeps them, scanned and free to use.
         </p>
         <p>
-            hapmap puts that record back on the map, so it can be read as a whole.
+            They are valued, but little used.
+            Lining them up in space and time has always been slow, skilled work, and most of what has been done serves measurement: survey-grade accuracy rather than the experience of looking.
+            Computer vision has now made the stitching cheap enough to try something else.
+        </p>
+        <p>
+            hapmap stitches the photographs into seamless mosaics and lets you move through them freely.
             It begins with Canberra and the ACT.
             Drag the timeline to travel through the years, and click a photograph to see the frame it came from.
         </p>
 
-        <h2>The wider research</h2>
+        <div class="question">
+            <p class="label">Research question</p>
+            <blockquote>How does free exploration of historical aerial photography shape the ways people understand and relate to environmental change?</blockquote>
+        </div>
         <p>
-            hapmap is part of research at the Australian National University into Australia's historical aerial photography: what survives, where and when it was flown, under what licence, and how much of it can be placed on the map without a person placing it by hand.
+            hapmap is the tool at the heart of a research project asking that question.
+            A tool is not a neutral pipe for information.
+            A map that folds decades of change into one fluid sequence may change which way of seeing a place feels natural, not only how much is known about it.
+            The research builds the tool, puts it in the hands of people who care for particular places, and listens to what they make of it.
         </p>
+
+        <h2>How the mosaics are made</h2>
         <p>
             In the catalogue, each photograph is pinned to the map only by a rough centre point, often hundreds of metres out.
             Most of the mosaics here are made with <a href="https://github.com/ANUcybernetics/blag-map">Blag Map</a>, which matches each photograph against more recent imagery, works out where the camera was and how it was tilted, and lays every frame onto the ground.
@@ -132,9 +253,9 @@
     </main>
 
     <footer>
-        <a href="https://github.com/bill-mca">bill-mca</a>
-        &middot; <a href="https://github.com/ANUcybernetics/blag-map">blag-map</a>
-        &middot; <a href="https://github.com/bill-mca/hap-mapper">hap-mapper</a>
+        <a href="https://github.com/bill-mca"><svg aria-hidden="true"><use href="#github"/></svg>bill-mca</a>
+        <a href="https://github.com/ANUcybernetics/blag-map"><svg aria-hidden="true"><use href="#github"/></svg>blag-map</a>
+        <a href="https://github.com/bill-mca/hap-mapper"><svg aria-hidden="true"><use href="#github"/></svg>hap-mapper</a>
     </footer>
 
     <script>

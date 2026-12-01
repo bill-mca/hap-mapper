@@ -30,7 +30,8 @@ It follows the map as it moves and the year as it changes, without adding to the
 Opening such an address starts there, on that year or the nearest with a dot in view; editing it moves the map.
 
 The **?** button under the locate button opens a brief overview, titled with a link to the about page, [`about.html`](about.html), served at `/about`.
-The about page describes the wider research, the catalogue and the licence, with quiet links at the bottom to bilby's GitHub and the blag-map and hap-mapper repositories.
+The about page describes the record, the research question, how the mosaics are made, the catalogue and the licence, with quiet GitHub-marked links at the bottom to bilby's GitHub and the blag-map and hap-mapper repositories.
+It is set in the dark style of bilby's slide decks (slide-publisher): Lato headings on a magenta rule, Noto Serif text, Liberation Mono labels, under a cover cut from the deck's aerial photograph (`public/about-cover.jpg`); the overview borrows its heading and text faces, fetched only when the **?** button is reached for.
 Wherever the credit line names hapmap, the name links to the about page.
 
 Click the map to see which photograph that spot came from and the day it was flown.

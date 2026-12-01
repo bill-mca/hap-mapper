@@ -162,5 +162,6 @@ bilby's call (1 December 2026), on branch `feat/share-url`.
 - [x] A **?** button under the locate button: a brief overview titled with a link to `/about`.
 - [x] An about page (`about.html`, a second Vite input): the wider research, the catalogue, the licence, and subtle links to bilby's GitHub, blag-map and hap-mapper.
 - [x] "hapmap" in the credit line links to the about page.
-- [ ] bilby reads the about page's research paragraph and corrects it where it is wrong.
+- [x] Restyle the about page after the CoC slide deck, take the research question from it, leave ANU out for now, and mark the footer links with GitHub's icon (bilby, 1 December 2026).
+- [ ] bilby reads the about page's wording and corrects it where it is wrong.
 - [ ] bilby tries it on hapmap-dev.
