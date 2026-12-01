@@ -159,4 +159,8 @@ bilby's call (1 December 2026), on branch `feat/share-url`.
 
 - [x] The roads overlay starts off on every visit; the page no longer remembers it (the labels still do).
 - [x] The address holds the view as `#T/Z/X/Y` (year, zoom, longitude, latitude), kept up to date with `history.replaceState`, read on arrival and on `hashchange`.
+- [x] A **?** button under the locate button: a brief overview titled with a link to `/about`.
+- [x] An about page (`about.html`, a second Vite input): the wider research, the catalogue, the licence, and subtle links to bilby's GitHub, blag-map and hap-mapper.
+- [x] "hapmap" in the credit line links to the about page.
+- [ ] bilby reads the about page's research paragraph and corrects it where it is wrong.
 - [ ] bilby tries it on hapmap-dev.

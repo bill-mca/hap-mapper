@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>About · hapmap.app</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="About hapmap.app: exploring Australia's historical aerial photography">
+    <style>
+        :root {
+            --hap-accent: #e6198a;
+            --hap-charcoal: #2a2c2e;
+            --hap-charcoal-light: #3a3d41;
+            --hap-ink-light: #d5d8dc;
+            --hap-ink-muted: #9aa0a7;
+            --hap-ink-faint: #6e737a;
+            color-scheme: dark;
+        }
+
+        body {
+            margin: 0;
+            background: var(--hap-charcoal);
+            color: var(--hap-ink-light);
+            font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        main {
+            max-width: 38rem;
+            margin: 0 auto;
+            padding: 2.5rem 16px 1.5rem;
+        }
+
+        .back {
+            font-size: 14px;
+            color: var(--hap-ink-muted);
+            text-decoration: none;
+        }
+
+        .back:hover {
+            color: #fff;
+        }
+
+        h1 {
+            margin: 1.5rem 0 0;
+            font: 600 2.2rem/1.2 Georgia, serif;
+            color: #fff;
+        }
+
+        .subtitle {
+            margin: 0.3rem 0 2rem;
+            color: var(--hap-ink-muted);
+        }
+
+        h2 {
+            margin: 2rem 0 0.5rem;
+            font: 600 1.2rem/1.3 Georgia, serif;
+            color: #fff;
+        }
+
+        p {
+            margin: 0 0 1rem;
+        }
+
+        a {
+            color: var(--hap-ink-light);
+            text-decoration-color: var(--hap-accent);
+            text-underline-offset: 3px;
+        }
+
+        a:hover {
+            color: #fff;
+        }
+
+        footer {
+            max-width: 38rem;
+            margin: 2rem auto 0;
+            padding: 1rem 16px 2rem;
+            border-top: 1px solid var(--hap-charcoal-light);
+            font-size: 13px;
+            color: var(--hap-ink-faint);
+        }
+
+        footer a {
+            color: var(--hap-ink-faint);
+            text-decoration-color: var(--hap-ink-faint);
+        }
+
+        footer a:hover {
+            color: var(--hap-ink-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <a class="back" id="back" href="/">&larr; Back to the map</a>
+
+        <h1>hapmap.app</h1>
+        <p class="subtitle">Exploring Australia's historical aerial photography</p>
+
+        <p>
+            Since the 1920s, survey aircraft have photographed Australia straight down, frame after frame, run after run.
+            Geoscience Australia keeps those photographs, scanned and free to use.
+            Together they are a record of how the country has changed: paddocks becoming suburbs, a river becoming a lake, a bush capital filling in.
+        </p>
+        <p>
+            hapmap puts that record back on the map, so it can be read as a whole.
+            It begins with Canberra and the ACT.
+            Drag the timeline to travel through the years, and click a photograph to see the frame it came from.
+        </p>
+
+        <h2>The wider research</h2>
+        <p>
+            hapmap is part of research at the Australian National University into Australia's historical aerial photography: what survives, where and when it was flown, under what licence, and how much of it can be placed on the map without a person placing it by hand.
+        </p>
+        <p>
+            In the catalogue, each photograph is pinned to the map only by a rough centre point, often hundreds of metres out.
+            Most of the mosaics here are made with <a href="https://github.com/ANUcybernetics/blag-map">Blag Map</a>, which matches each photograph against more recent imagery, works out where the camera was and how it was tilted, and lays every frame onto the ground.
+            No ground control is surveyed and no tie points are placed by hand, so its mosaics are approximate: good for discovery and a first reading of a landscape, not for measurement.
+        </p>
+
+        <h2>The catalogue</h2>
+        <p>
+            Every mosaic is described in a public <a href="/browse/">SpatioTemporal Asset Catalog</a>: which photographs it uses, when they were flown, and the software and settings that stitched them.
+            Each Blag Map mosaic is published twice, once for this map and once on its own grid (GDA2020 / MGA zone 55) for anyone who wants to work with it in a GIS.
+        </p>
+
+        <h2>Licence</h2>
+        <p>
+            The photographs are &copy; Geoscience Australia, released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+            The mosaics made by hapmap are released under CC BY 4.0 too.
+        </p>
+    </main>
+
+    <footer>
+        <a href="https://github.com/bill-mca">bill-mca</a>
+        &middot; <a href="https://github.com/ANUcybernetics/blag-map">blag-map</a>
+        &middot; <a href="https://github.com/bill-mca/hap-mapper">hap-mapper</a>
+    </footer>
+
+    <script>
+        // Back to the map as it was left, address and all, when we came from it.
+        document.getElementById('back').addEventListener('click', function (e) {
+            if (document.referrer.indexOf(location.origin + '/') === 0 && history.length > 1) {
+                e.preventDefault();
+                history.back();
+            }
+        });
+    </script>
+</body>
+</html>

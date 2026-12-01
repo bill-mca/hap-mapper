@@ -256,6 +256,49 @@ canberraMap.addControl(new maplibregl.GeolocateControl({
     trackUserLocation: true,
     fitBoundsOptions: { maxZoom: 15 }
 }), 'top-left');
+
+// ------------------------------------------------------------------
+// About: a ? button under the locate button opens a brief overview,
+// titled with a link to the about page. A click elsewhere, Escape or
+// the button again closes it.
+// ------------------------------------------------------------------
+var aboutPop = document.getElementById('about-pop');
+var aboutBtn = document.createElement('button');
+aboutBtn.type = 'button';
+aboutBtn.className = 'switch-btn';
+aboutBtn.textContent = '?';
+aboutBtn.title = 'About hapmap';
+aboutBtn.setAttribute('aria-label', 'About hapmap');
+aboutBtn.setAttribute('aria-expanded', 'false');
+
+function showAbout(open) {
+    aboutPop.hidden = !open;
+    aboutBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+        var r = aboutBtn.getBoundingClientRect();
+        aboutPop.style.left = (r.right + 8) + 'px';
+        aboutPop.style.top = r.top + 'px';
+    }
+}
+
+aboutBtn.addEventListener('click', function () { showAbout(aboutPop.hidden); });
+document.addEventListener('pointerdown', function (e) {
+    if (!aboutPop.hidden && !aboutPop.contains(e.target) && e.target !== aboutBtn) showAbout(false);
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !aboutPop.hidden) showAbout(false);
+});
+
+canberraMap.addControl({
+    onAdd: function () {
+        var group = document.createElement('div');
+        group.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+        group.appendChild(aboutBtn);
+        return group;
+    },
+    onRemove: function () {}
+}, 'top-left');
+
 // ------------------------------------------------------------------
 // Labels: today's place, street and water names from OpenStreetMap,
 // from the same vector tiles as the backdrop (src/vector-map.js), over
@@ -791,7 +834,7 @@ function renderAttribution() {
     if (stack.length) {
         parts.push('Mosaics ' + stack.map(function (m) {
             return '<a href="' + esc(m.record) + '" target="_blank" rel="noopener" title="' + esc(m.title) + '">' + esc(m.label) + '</a>';
-        }).join(', ') + ' by hapmap, CC BY 4.0');
+        }).join(', ') + ' by <a href="/about">hapmap</a>, CC BY 4.0');
         parts.push(GA_CREDIT);
     }
     if (activeYear >= BASE.year) parts.push(BASE.attribution);
