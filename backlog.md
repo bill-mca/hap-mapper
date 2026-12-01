@@ -160,4 +160,4 @@ bilby's call (1 December 2026), on branch `feat/share-url`.
 - [x] The roads overlay starts off on every visit; the page no longer remembers it (the labels still do).
 - [x] The address holds the view as `#T/Z/X/Y` (year, zoom, longitude, latitude), kept up to date with `history.replaceState`, read on arrival and on `hashchange`.
 - [x] No zoom buttons: pinch, scroll or double-click instead (bilby, 1 December 2026).
-- [ ] bilby tries it on hapmap-dev.
+- [x] bilby tried it on hapmap-dev and asked for production (1 December 2026).
