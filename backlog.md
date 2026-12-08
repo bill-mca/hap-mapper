@@ -168,4 +168,4 @@ bilby's ask (9 December 2026), on branch `feat/hold-picture`.
 
 - [x] On a change of year, the last picture that finished loading stays on screen, beneath the new one, until every tile of the new one in view is in; then it fades out. Fast scrubbing lets the half-loaded years go and keeps holding the last whole picture.
 - [x] On hapmap-dev (version 52c85122) for bilby to try.
-- [ ] bilby's verdict, then a PR into Gitea main and production.
+- [x] bilby tried it on hapmap-dev and asked for production (9 December 2026).
