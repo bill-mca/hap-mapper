@@ -161,3 +161,11 @@ bilby's call (1 December 2026), on branch `feat/share-url`.
 - [x] The address holds the view as `#T/Z/X/Y` (year, zoom, longitude, latitude), kept up to date with `history.replaceState`, read on arrival and on `hashchange`.
 - [x] No zoom buttons: pinch, scroll or double-click instead (bilby, 1 December 2026).
 - [x] bilby tried it on hapmap-dev and asked for production (1 December 2026).
+
+## No blank map between years
+
+bilby's ask (9 December 2026), on branch `feat/hold-picture`.
+
+- [x] On a change of year, the last picture that finished loading stays on screen, beneath the new one, until every tile of the new one in view is in; then it fades out. Fast scrubbing lets the half-loaded years go and keeps holding the last whole picture.
+- [x] On hapmap-dev (version 52c85122) for bilby to try.
+- [x] bilby tried it on hapmap-dev and asked for production (9 December 2026).
