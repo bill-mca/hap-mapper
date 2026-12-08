@@ -504,6 +504,7 @@ canberraMap.on('load', async function () {
     onView();
     canberraMap.on('move', onMove);
     canberraMap.on('moveend', onView);
+    canberraMap.on('render', releaseHeld);
     window.addEventListener('hashchange', followHash);
 });
 
@@ -735,23 +736,49 @@ function fade(layer, opacity) {
     }
 }
 
-// Layers joining the stack fade in, in stack order, beneath the overlay;
-// layers leaving it fade out. The present day shows only when it is the
+// The layers of the picture asked for (the year's mosaics, or the present
+// day), and those of the last picture that finished loading, which stay
+// on screen beneath it until it has. So a change of year never blanks
+// the map while the new photographs are on their way.
+var current = null; // null until the first draw, when the present day is up
+var held = [];
+
+function hasLoaded(layer) { return canberraMap.isSourceLoaded(layer.layerId); }
+
+// Layers joining the stack fade in, in stack order, beneath the overlay,
+// and over whatever is held. The present day shows only when it is the
 // year chosen; under any other year the backdrop shows wherever that
 // year has no photograph.
 function drawStack() {
-    var next = stackFor(activeYear);
-    var leaving = stack.filter(function (m) { return next.indexOf(m) < 0; });
-    stack = next;
-    next.slice().reverse().forEach(function (m) {
+    if (current === null) current = [BASE];
+    stack = stackFor(activeYear);
+    var next = activeYear >= BASE.year ? [BASE] : stack.slice();
+    var gone = function (l) { return next.indexOf(l) < 0; };
+    // If the picture on screen is whole, hold it. If not (the year moved
+    // on before it loaded), go on holding the older one, and let the
+    // half-loaded one go.
+    var letGo = current.every(hasLoaded) ? held : current;
+    if (letGo === held) held = current;
+    letGo.filter(gone).forEach(function (l) { if (held.indexOf(l) < 0) fade(l, 0); });
+    held = held.filter(gone);
+    current = next;
+    stack.slice().reverse().forEach(function (m) {
         ensureLayer(m);
         canberraMap.moveLayer(m.layerId, ABOVE_PHOTOS);
         fade(m, 1);
     });
-    leaving.forEach(function (m) { fade(m, 0); });
-    fade(BASE, activeYear >= BASE.year ? 1 : 0);
+    if (next[0] === BASE) fade(BASE, 1);
     renderCoarse();
     renderAttribution();
+}
+
+// Once every tile in view of the new picture is in, the held one fades
+// out. Checked as the map draws: only then does MapLibre know which
+// tiles a layer just made visible will need.
+function releaseHeld() {
+    if (held.length === 0 || current === null || !current.every(hasLoaded)) return;
+    held.forEach(function (l) { fade(l, 0); });
+    held = [];
 }
 
 // For looking from the browser console: hapmap.stack() lists what is drawn.
@@ -1084,7 +1111,7 @@ function warmUp() {
     warm.forEach(function (m) {
         if (next.indexOf(m) >= 0) return;
         warm.delete(m);
-        if (stack.indexOf(m) < 0) fade(m, 0);
+        if (stack.indexOf(m) < 0 && held.indexOf(m) < 0) fade(m, 0);
     });
     // MOSAICS is oldest first, the order playback runs in.
     next.forEach(function (m) {
@@ -1098,7 +1125,7 @@ function warmUp() {
 function coolDown() {
     var was = Array.from(warm);
     warm.clear();
-    was.forEach(function (m) { if (stack.indexOf(m) < 0) fade(m, 0); });
+    was.forEach(function (m) { if (stack.indexOf(m) < 0 && held.indexOf(m) < 0) fade(m, 0); });
 }
 
 function stopPlayback() {
