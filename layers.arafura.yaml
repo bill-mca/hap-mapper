@@ -1,0 +1,14 @@
+# arafura.hapmap.app: the hapmap.app page with only the Arnhem Bay mosaics.
+#
+# Read on top of layers.yaml (SITE_OVERLAY=layers.arafura.yaml, see
+# scripts/site.mjs), so the present-day imagery and the dark backdrop are the
+# main site's. `include` shows only these catalog items; the rest of the
+# catalog is still served, and still browsable at /browse/.
+title: Arafura · Ramingining and the Arafura Swamp from the air, 1950 and 1969 · Hap-Map
+# West, south, east, north: Arnhem Bay's two mosaics together.
+start: [134.719, -12.683, 135.234, -11.993]
+# The main site holds these two back (layers.yaml); this one is where they show.
+exclude: []
+include:
+  - arnhem-1950-svy905-1075-1097-scans-blag-3857
+  - arnhem-1969-cag319-365-390-scans-blag-3857

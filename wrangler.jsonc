@@ -26,6 +26,23 @@
     }
   ],
   "env": {
+    // arafura.hapmap.app: the same page, with only the Arnhem Bay mosaics
+    // (layers.arafura.yaml): npm run deploy:arafura.
+    "arafura": {
+      "name": "hapmap-arafura",
+      "routes": [{ "pattern": "arafura.hapmap.app", "custom_domain": true }],
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS"
+      },
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "hap-mapper-tiles",
+          "remote": true
+        }
+      ]
+    },
     // The dev site, from the `dev` branch: npm run deploy:dev.
     // https://hapmap-dev.u5007063.workers.dev
     "dev": {

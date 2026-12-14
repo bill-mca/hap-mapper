@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "deploy": "node scripts/build.mjs && wrangler deploy",
-    "deploy:dev": "node scripts/build.mjs && wrangler deploy --env dev"
+    "deploy:dev": "node scripts/build.mjs && wrangler deploy --env dev",
+    "deploy:arafura": "SITE_OVERLAY=layers.arafura.yaml node scripts/build.mjs && wrangler deploy --env arafura"
   },
   "devDependencies": {
     "vite": "^8.3.4",

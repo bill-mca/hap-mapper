@@ -78,6 +78,9 @@ Each Blag Map mosaic is published twice: in Web Mercator for the map, and on its
 - `main` is production: `npm run deploy` builds and deploys the `hapmap` Worker.
 - `dev` is the dev site: `npm run deploy:dev` builds and deploys `hapmap-dev` (`https://hapmap-dev.u5007063.workers.dev`).
 - Promotion is a pull request from `dev` into `main` on Gitea (`claude-agent/hap-mapper`).
+- `arafura.hapmap.app` is the same page with only the two Arnhem Bay mosaics: `npm run deploy:arafura` builds with `SITE_OVERLAY=layers.arafura.yaml` and deploys the `hapmap-arafura` Worker, which has its own custom domain in `wrangler.jsonc`.
+  The overlay names the items to `include`, a `start` view and a `title`; everything else comes from `layers.yaml`.
+  Those two mosaics are in `exclude` on the main site until bilby says they can go there.
 
 To add an imagery year, describe the mosaic in hap-mosaics' `mosaics.yaml` with `publish: true`, and run its `build_stac.py` and `publish.py`.
 It appears on both sites at once; to keep it off production while it is checked on dev, add its item ID to `exclude` in `layers.yaml` on `main`.

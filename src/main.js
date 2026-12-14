@@ -175,8 +175,10 @@ var sitePromise = fetchJson('/site.json');
 var itemsPromise = loadItems();
 var mosaicsLoaded = Promise.all([sitePromise, itemsPromise]).then(function (r) {
     var exclude = new Set(r[0].exclude || []);
+    // A site can show only the items it names (arafura.hapmap.app).
+    var include = r[0].include ? new Set(r[0].include) : null;
     return r[1]
-        .filter(function (f) { return isShown(f[0], exclude); })
+        .filter(function (f) { return isShown(f[0], exclude) && (!include || include.has(f[0].id)); })
         .map(function (f) { return mosaicFromItem(f[0], f[1]); })
         .sort(function (a, b) { return a.year - b.year || a.gsd - b.gsd; });
 });
@@ -464,6 +466,9 @@ canberraMap.on('load', async function () {
     Object.assign(BASE, SITE.base, { label: String(SITE.base.year) });
     BACKDROP = SITE.backdrop;
     activeYear = BASE.year;
+    if (SITE.title) document.title = SITE.title;
+    // A site about one place opens there, unless the address names a view.
+    if (SITE.start && !SHARED) canberraMap.fitBounds(SITE.start, { padding: 40, animate: false });
     canberraMap.addSource('osm', { type: 'vector', url: BACKDROP.url });
     backdropLayers('osm').forEach(function (l) { canberraMap.addLayer(l); });
     // The coverage shading sits under the present day, which hides it,
