@@ -111,9 +111,7 @@ function mosaicFromItem(item, href) {
         // slim index leaves out the frame list; classFor() fetches it.
         sourceFrame: sf ? {
             cog: local(sf.href),
-            classes: sf['classification:classes'] ? compactClasses(sf['classification:classes']) : null,
-            frameRecord: local(sf['hap:frame_href']),
-            frameBrowse: browse(sf['hap:frame_href'])
+            classes: sf['classification:classes'] ? compactClasses(sf['classification:classes']) : null
         } : null
     };
 }
@@ -892,10 +890,6 @@ function nextLitYear(step) {
 
 // Keyboard: step between the years with a dot; Escape closes things
 document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-        closePhoto();
-        return;
-    }
     if (e.target.closest('input')) return; // the arrows belong to the search box there
     var year = e.key === 'ArrowUp' ? nextLitYear(1) : e.key === 'ArrowDown' ? nextLitYear(-1) : null;
     if (year !== null) setYear(year);
@@ -1099,7 +1093,6 @@ var GEOREF = {
 // ------------------------------------------------------------------
 var records = new Map(); // item path -> Promise<JSON>
 var popup = null;
-var shown = null; // { layer, gfid } the popup is about
 
 function cached(map, key, make) {
     if (!map.has(key)) map.set(key, make());
@@ -1158,63 +1151,17 @@ async function framePopup(layer, lngLat) {
     if (!frame) {
         return '<div class="frame-pop"><p>The ' + esc(layer.label) + ' mosaic does not say which photograph made this spot.</p></div>';
     }
-    shown = { layer: layer, frame: frame };
     return '<div class="frame-pop"><h4>' + esc(frame.title) + '</h4>' +
-        '<p class="muted">' + esc(niceDate(frame.date)) + '</p>' +
-        '<div class="actions">' +
-        '<button type="button" data-act="photo">View photograph</button>' +
-        '<a class="btn" href="' + esc(sf.frameBrowse.replace('{name}', frame.gfid)) + '" target="_blank" rel="noopener">Record</a>' +
-        '</div></div>';
+        '<p class="muted">' + esc(niceDate(frame.date)) + '</p></div>';
 }
 
-// The popup's button, delegated so it survives setHTML.
-document.getElementById('map').addEventListener('click', function (e) {
-    var btn = e.target.closest('.frame-pop [data-act]');
-    if (!btn || !shown) return;
-    if (btn.dataset.act === 'photo') openPhoto();
-});
-
 function closeFrame() {
-    shown = null;
     if (popup) {
         var p = popup;
         popup = null;
         p.remove();
     }
 }
-
-// ------------------------------------------------------------------
-// The photograph itself, from GA. Clicking it opens it in a new tab;
-// the caption links the full scan, where GA has one.
-// ------------------------------------------------------------------
-var photoBox = document.getElementById('photo');
-var photoImg = document.getElementById('photo-img');
-var photoLink = document.getElementById('photo-link');
-
-async function openPhoto() {
-    var s = shown;
-    var record = await fetchJson(s.layer.sourceFrame.frameRecord.replace('{name}', s.frame.gfid));
-    var preview = record.assets.preview && record.assets.preview.href;
-    var scan = record.assets.scan;
-    document.getElementById('photo-title').textContent = s.frame.title + ' · ' + niceDate(s.frame.date);
-    var caption = 'GA\'s preview of the photograph. ';
-    if (scan) {
-        caption += '<a href="' + esc(scan.href) + '" target="_blank" rel="noopener">Download the full scan</a>' +
-            (record.properties['hap:scan_size'] ? ' (' + esc(record.properties['hap:scan_size']) + ').' : '.');
-    }
-    document.getElementById('photo-caption').innerHTML = caption;
-    photoImg.src = preview;
-    photoImg.alt = s.frame.title;
-    photoLink.href = preview;
-    photoBox.hidden = false;
-}
-
-function closePhoto() {
-    photoBox.hidden = true;
-    photoImg.removeAttribute('src');
-}
-document.getElementById('photo-close').addEventListener('click', closePhoto);
-photoBox.addEventListener('click', function (e) { if (e.target === photoBox) closePhoto(); });
 
 // Reflect the starting handle position before the map finishes loading.
 updateHandle(BASE.year);

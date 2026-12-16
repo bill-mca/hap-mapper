@@ -152,3 +152,40 @@ bilby's call (10 November 2026): the catalog holds a lossless COG of each mosaic
 - [x] Delete the 62 lossless Web Mercator COGs of the shown mosaics from R2, 27.1 GB (bilby, 27 November 2026). Source-frame rasters stay: they are lossless lookups the click popup reads. Both sites checked after: every year draws from `web/`.
 - [x] One run per benchmark site: memory-c, proof-a, steel-c (bilby, 27 November 2026: the newest unless it covers less). The other five runs, SOC195 and the -c runs' lossless Web Mercator COGs deleted, 10.3 GB.
 - [ ] bilby's decision: the superseded 1962–63 v2 and 1985 v1 mosaics (16 objects, 2.0 GB).
+
+## A view to share, the overlay off, and no zoom buttons
+
+bilby's call (1 December 2026), on branch `feat/share-url`.
+
+- [x] The roads overlay starts off on every visit; the page no longer remembers it (the labels still do).
+- [x] The address holds the view as `#T/Z/X/Y` (year, zoom, longitude, latitude), kept up to date with `history.replaceState`, read on arrival and on `hashchange`.
+- [x] No zoom buttons: pinch, scroll or double-click instead (bilby, 1 December 2026).
+- [x] bilby tried it on hapmap-dev and asked for production (1 December 2026).
+
+## No blank map between years
+
+bilby's ask (9 December 2026), on branch `feat/hold-picture`.
+
+- [x] On a change of year, the last picture that finished loading stays on screen, beneath the new one, until every tile of the new one in view is in; then it fades out. Fast scrubbing lets the half-loaded years go and keeps holding the last whole picture.
+- [x] On hapmap-dev (version 52c85122) for bilby to try.
+- [x] bilby tried it on hapmap-dev and asked for production (9 December 2026).
+
+## No "View photograph", and no frame records
+
+bilby's call (16 December 2026): the click popup no longer opens GA's photograph, and the 17,168 frame records under `stac/ga-frames/` go.
+The popup keeps the photograph's name and the day it was flown, which come from the mosaic's own `source_frame` classes, not from the records.
+hap-mosaics stops writing the records in the same change; see its own commit.
+
+The order matters.
+`mosaicFromItem()` calls `browse(sf['hap:frame_href'])`, and `browse()` calls `.replace` on it, so a catalog without `hap:frame_href` would stop every Blag Map mosaic from loading.
+hap-mosaics keeps writing `hap:frame_href` until the page below is in production; only then does it go.
+
+- [x] Page: take out the "View photograph" button, `openPhoto()`, `closePhoto()`, the `#photo` dialog and its styles in `index.html`.
+- [x] Page: take out the popup's "Record" button, which opens a frame record in STAC Browser.
+- [x] Page: `mosaicFromItem()` no longer reads `hap:frame_href`; drop `frameRecord` and `frameBrowse`.
+- [x] Worker: `buildWebItems()` no longer needs to skip `/ga-frames/` children of the root (there never were any; harmless either way).
+- [x] README: drop the line about "View photograph" opening GA's preview.
+- [ ] bilby: `docs/specification.md` (lines 49–51) still describes the preview popup and its download link.
+- [ ] Try it on hapmap-dev, then production.
+- [ ] hap-mosaics: once production has the page, stop writing `hap:frame_href` on `source_frame`.
+- [ ] bilby's decision: delete the 17,168 objects under `stac/ga-frames/` from R2, once production has the page. R2 deletion cannot be undone. Then bring `docs/r2-inventory.md` up to date.

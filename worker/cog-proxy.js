@@ -257,7 +257,7 @@ async function webCopies(env) {
 async function buildWebItems(env) {
   const [root, copies] = await Promise.all([readJson(env, 'stac/catalog.json'), webCopies(env)]);
   const children = root.links
-    .filter((l) => l.rel === 'child' && !l.href.includes('/ga-frames/'))
+    .filter((l) => l.rel === 'child')
     .map((l) => keyOf(l.href, 'stac/catalog.json'))
     .filter(Boolean);
   const colls = await Promise.allSettled(children.map((k) => readJson(env, k).then((c) => [k, c])));
