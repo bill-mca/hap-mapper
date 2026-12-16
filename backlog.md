@@ -169,3 +169,23 @@ bilby's ask (9 December 2026), on branch `feat/hold-picture`.
 - [x] On a change of year, the last picture that finished loading stays on screen, beneath the new one, until every tile of the new one in view is in; then it fades out. Fast scrubbing lets the half-loaded years go and keeps holding the last whole picture.
 - [x] On hapmap-dev (version 52c85122) for bilby to try.
 - [x] bilby tried it on hapmap-dev and asked for production (9 December 2026).
+
+## No "View photograph", and no frame records
+
+bilby's call (16 December 2026): the click popup no longer opens GA's photograph, and the 17,168 frame records under `stac/ga-frames/` go.
+The popup keeps the photograph's name and the day it was flown, which come from the mosaic's own `source_frame` classes, not from the records.
+hap-mosaics stops writing the records in the same change; see its own commit.
+
+The order matters.
+`mosaicFromItem()` calls `browse(sf['hap:frame_href'])`, and `browse()` calls `.replace` on it, so a catalog without `hap:frame_href` would stop every Blag Map mosaic from loading.
+hap-mosaics keeps writing `hap:frame_href` until the page below is in production; only then does it go.
+
+- [ ] Page: take out the "View photograph" button, `openPhoto()`, `closePhoto()`, the `#photo` dialog and its styles in `index.html`.
+- [ ] Page: take out the popup's "Record" button, which opens a frame record in STAC Browser.
+- [ ] Page: `mosaicFromItem()` no longer reads `hap:frame_href`; drop `frameRecord` and `frameBrowse`.
+- [ ] Worker: `buildWebItems()` no longer needs to skip `/ga-frames/` children of the root (there never were any; harmless either way).
+- [ ] README: drop the line about "View photograph" opening GA's preview.
+- [ ] bilby: `docs/specification.md` (lines 49–51) still describes the preview popup and its download link.
+- [ ] Try it on hapmap-dev, then production.
+- [ ] hap-mosaics: once production has the page, stop writing `hap:frame_href` on `source_frame`.
+- [ ] bilby's decision: delete the 17,168 objects under `stac/ga-frames/` from R2, once production has the page. R2 deletion cannot be undone. Then bring `docs/r2-inventory.md` up to date.
