@@ -180,11 +180,11 @@ The order matters.
 `mosaicFromItem()` calls `browse(sf['hap:frame_href'])`, and `browse()` calls `.replace` on it, so a catalog without `hap:frame_href` would stop every Blag Map mosaic from loading.
 hap-mosaics keeps writing `hap:frame_href` until the page below is in production; only then does it go.
 
-- [ ] Page: take out the "View photograph" button, `openPhoto()`, `closePhoto()`, the `#photo` dialog and its styles in `index.html`.
-- [ ] Page: take out the popup's "Record" button, which opens a frame record in STAC Browser.
-- [ ] Page: `mosaicFromItem()` no longer reads `hap:frame_href`; drop `frameRecord` and `frameBrowse`.
-- [ ] Worker: `buildWebItems()` no longer needs to skip `/ga-frames/` children of the root (there never were any; harmless either way).
-- [ ] README: drop the line about "View photograph" opening GA's preview.
+- [x] Page: take out the "View photograph" button, `openPhoto()`, `closePhoto()`, the `#photo` dialog and its styles in `index.html`.
+- [x] Page: take out the popup's "Record" button, which opens a frame record in STAC Browser.
+- [x] Page: `mosaicFromItem()` no longer reads `hap:frame_href`; drop `frameRecord` and `frameBrowse`.
+- [x] Worker: `buildWebItems()` no longer needs to skip `/ga-frames/` children of the root (there never were any; harmless either way).
+- [x] README: drop the line about "View photograph" opening GA's preview.
 - [ ] bilby: `docs/specification.md` (lines 49–51) still describes the preview popup and its download link.
 - [ ] Try it on hapmap-dev, then production.
 - [ ] hap-mosaics: once production has the page, stop writing `hap:frame_href` on `source_frame`.
