@@ -189,3 +189,12 @@ hap-mosaics keeps writing `hap:frame_href` until the page below is in production
 - [ ] Try it on hapmap-dev, then production.
 - [ ] hap-mosaics: once production has the page, stop writing `hap:frame_href` on `source_frame`.
 - [ ] bilby's decision: delete the 17,168 objects under `stac/ga-frames/` from R2, once production has the page. R2 deletion cannot be undone. Then bring `docs/r2-inventory.md` up to date.
+
+## A page of recently published mosaics
+
+bilby's ask (17 December 2026): a page that works from the STAC catalog and shows the mosaics published most recently, each linking to its record.
+
+- [x] `recent/index.html` and `src/recent.js`: the page reads `/web-items.json`, the Worker's slim index of the catalog's Web Mercator items, and falls back to walking `/stac/` as the map does.
+- [x] One entry per mosaic: the Web Mercator item stands for the mosaic, with links to its record, to the mosaic on its own grid, and to the map with that year in view.
+- [x] `vite.config.js`: build `recent/index.html` as a second page, so the Worker serves it at `/recent/`.
+- [ ] On hapmap-dev, for bilby to try.
