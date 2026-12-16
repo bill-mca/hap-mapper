@@ -197,4 +197,4 @@ bilby's ask (17 December 2026): a page that works from the STAC catalog and show
 - [x] `recent/index.html` and `src/recent.js`: the page reads `/web-items.json`, the Worker's slim index of the catalog's Web Mercator items, and falls back to walking `/stac/` as the map does.
 - [x] One entry per mosaic: the Web Mercator item stands for the mosaic, with links to its record, to the mosaic on its own grid, and to the map with that year in view.
 - [x] `vite.config.js`: build `recent/index.html` as a second page, so the Worker serves it at `/recent/`.
-- [ ] On hapmap-dev, for bilby to try.
+- [x] On hapmap-dev (version 08e72425), for bilby to try.
