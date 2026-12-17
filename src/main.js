@@ -32,9 +32,10 @@ function local(href) {
     return href ? href.replace(SITE_URL, '') : null;
 }
 
-// STAC Browser's address for a catalog object, in hash mode.
+// STAC Browser's address for a catalog object, in hash mode. An item
+// without the link it needs gets none, rather than taking the page down.
 function browse(href) {
-    return '/browse/#/' + href.replace(SITE_URL + '/stac/', '');
+    return href ? '/browse/#/' + href.replace(SITE_URL + '/stac/', '') : null;
 }
 
 // "1974–75" for a mosaic flown across a new year.
@@ -179,7 +180,17 @@ var mosaicsLoaded = Promise.all([sitePromise, itemsPromise]).then(function (r) {
     var include = r[0].include ? new Set(r[0].include) : null;
     return r[1]
         .filter(function (f) { return isShown(f[0], exclude) && (!include || include.has(f[0].id)); })
-        .map(function (f) { return mosaicFromItem(f[0], f[1]); })
+        // One item the catalog describes badly must not take the whole
+        // map down: it is left out, and said so in the console.
+        .map(function (f) {
+            try {
+                return mosaicFromItem(f[0], f[1]);
+            } catch (err) {
+                console.warn('Leaving out ' + (f[0].id || 'an item') + ':', err);
+                return null;
+            }
+        })
+        .filter(Boolean)
         .sort(function (a, b) { return a.year - b.year || a.gsd - b.gsd; });
 });
 
@@ -821,7 +832,10 @@ function renderAttribution() {
     var parts = [];
     if (stack.length) {
         parts.push('Mosaics ' + stack.map(function (m) {
-            return '<a href="' + esc(m.record) + '" target="_blank" rel="noopener" title="' + esc(m.title) + '">' + esc(m.label) + '</a>';
+            var label = esc(m.label);
+            return m.record
+                ? '<a href="' + esc(m.record) + '" target="_blank" rel="noopener" title="' + esc(m.title) + '">' + label + '</a>'
+                : label;
         }).join(', ') + ' by hapmap, CC BY 4.0');
         parts.push(GA_CREDIT);
     }
@@ -1225,10 +1239,13 @@ canberraMap.on('click', async function (e) {
 
 // For a layer without per-pixel provenance, say what the layer is.
 function layerPopup(layer) {
+    var record = layer.record
+        ? '<div class="actions"><a class="btn" href="' + esc(layer.record) + '" target="_blank" rel="noopener">Catalog record</a></div>'
+        : '';
     return '<div class="frame-pop"><h4>' + esc(layer.label) + '</h4><p>' + esc(layer.title) + '.</p>' +
         '<p class="muted">' + esc(GEOREF[layer.georef.status] || '') + ' ' + esc(layer.georef.method || '') + '</p>' +
         '<p class="muted">This mosaic does not record which photograph each spot came from.</p>' +
-        '<div class="actions"><a class="btn" href="' + esc(layer.record) + '" target="_blank" rel="noopener">Catalog record</a></div></div>';
+        record + '</div>';
 }
 
 async function framePopup(layer, lngLat) {
