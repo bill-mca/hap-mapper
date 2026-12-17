@@ -187,5 +187,22 @@ hap-mosaics keeps writing `hap:frame_href` until the page below is in production
 - [x] README: drop the line about "View photograph" opening GA's preview.
 - [ ] bilby: `docs/specification.md` (lines 49–51) still describes the preview popup and its download link.
 - [ ] Try it on hapmap-dev, then production.
-- [ ] hap-mosaics: once production has the page, stop writing `hap:frame_href` on `source_frame`.
+- [x] hap-mosaics: once production has the page, stop writing `hap:frame_href` on `source_frame`. Done: the catalog has none now (17 December 2026), which is what broke arafura.hapmap.app — see below.
 - [ ] bilby's decision: delete the 17,168 objects under `stac/ga-frames/` from R2, once production has the page. R2 deletion cannot be undone. Then bring `docs/r2-inventory.md` up to date.
+
+## The arafura site drew nothing
+
+bilby, 17 December 2026: the two layers on https://arafura.hapmap.app/ were in the catalog but not on the map.
+In fact the whole site was blank: no years, no dots, no layers.
+
+The cause was the order the backlog above warned about.
+The arafura site was built on 14 December, from a page that still asked each item's `source_frame` for a `hap:frame_href`.
+hap-mosaics has since stopped writing that link, so `browse()` was called with nothing and threw; the throw happened while the list of mosaics was being built, and one item with a missing link took all of them down.
+The main site was unaffected: it had been rebuilt since, from the page that no longer reads `hap:frame_href`.
+
+- [x] `browse()` gives no link rather than throwing.
+- [x] An item the catalog describes badly is left out, with a word in the console, instead of taking the map down.
+- [x] The attribution line and the popup leave the "Catalog record" link out when there is no link.
+- [x] The arafura site rebuilt on the current `main` (Gitea PR #20, branch `fix/arafura-rebuild`), deployed to the `hapmap-arafura` Worker, version `e1d7d5ae`.
+- [x] Checked in a browser: both years draw, 1950 and 1969–70.
+- [ ] bilby: merge PR #20. That puts the two Arnhem Bay mosaics on hapmap.app's `exclude` list, which is his call from 15 December and has not reached production yet.

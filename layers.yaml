@@ -12,10 +12,16 @@
 # to `hapmap-dev`).
 
 # Mosaics in the catalog that the site does not show, by item ID.
-# Empty since 27 November 2026: the catalog itself now leaves out what the
-# site should not show (the SOC195 1980 mosaic is retired, and the benchmark
-# sites memory, proof and steel keep one run each: memory-c, proof-a, steel-c).
-exclude: []
+# Two held on 15 December 2026: bilby's Arnhem Bay mosaics (1950 and 1969) are
+# in the catalog, and so on the site, as soon as hap-mosaics' publish.py runs,
+# but are not to be on hapmap.app yet. They are shown on arafura.hapmap.app.
+# Take these two lines out when bilby says they can go on the main site.
+# (Otherwise the catalog itself leaves out what the site should not show: the
+# SOC195 1980 mosaic is retired, and the benchmark sites memory, proof and steel
+# keep one run each: memory-c, proof-a, steel-c.)
+exclude:
+  - arnhem-1950-svy905-1075-1097-scans-blag-3857
+  - arnhem-1969-cag319-365-390-scans-blag-3857
 
 # The present day, the newest year on the timeline; not in the catalog.
 base:
