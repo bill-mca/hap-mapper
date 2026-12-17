@@ -205,4 +205,4 @@ The main site was unaffected: it had been rebuilt since, from the page that no l
 - [x] The attribution line and the popup leave the "Catalog record" link out when there is no link.
 - [x] The arafura site rebuilt on the current `main` (Gitea PR #20, branch `fix/arafura-rebuild`), deployed to the `hapmap-arafura` Worker, version `e1d7d5ae`.
 - [x] Checked in a browser: both years draw, 1950 and 1969–70.
-- [ ] bilby: merge PR #20. That puts the two Arnhem Bay mosaics on hapmap.app's `exclude` list, which is his call from 15 December and has not reached production yet.
+- [x] bilby: merge PR #20 (17 December 2026). That puts the two Arnhem Bay mosaics on hapmap.app's `exclude` list, which is his call from 15 December; production will take it on the next build.
