@@ -28,6 +28,14 @@ export default defineConfig({
         emptyOutDir: true,
         target: 'es2022',
         chunkSizeWarningLimit: 1500,
+        rollupOptions: {
+            // Two pages: the map, and the list of recently published
+            // mosaics at /recent/.
+            input: {
+                main: 'index.html',
+                recent: 'recent/index.html',
+            },
+        },
     },
     worker: {
         format: 'es',

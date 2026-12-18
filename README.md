@@ -33,6 +33,8 @@ Opening such an address starts there, on that year or the nearest with a dot in 
 Click the map to see which photograph that spot came from and the day it was flown.
 The credit line at the bottom names only what is on screen, with a link to each mosaic's catalog record.
 
+The mosaics published most recently are listed at [hapmap.app/recent/](https://hapmap.app/recent/), read from the same catalog.
+
 [docs/specification.md](docs/specification.md) is bilby's specification for the site; it can be ahead of or behind what is built.
 
 ## How it fits together
@@ -44,6 +46,7 @@ The credit line at the bottom names only what is on screen, with a link to each 
   `npx vite` serves `/site.json` from it fresh, so a change shows on reload.
   It is what differs between production and dev.
 - **The page** is `index.html` and `src/`: `src/main.js` is the map and the timeline, and `src/cog.js` draws the COGs.
+- **The recent page** is `recent/index.html` and `src/recent.js`: the mosaics added to the catalog lately, newest first, each linking to its record.
 - **The build**, `npm run build`, bundles the page with [Vite](https://vite.dev/) into `dist/`, turns `layers.yaml` into `dist/site.json`, and builds [STAC Browser](https://github.com/radiantearth/stac-browser) into `dist/browse/`.
   `npx vite` serves the page locally, passing the catalog and the COGs through to the dev site.
 - **The Worker**, `worker/cog-proxy.js`, serves `dist/` and range-proxies everything else out of the R2 bucket: the lossless COGs at `/cog/…`, the WebP web copies at `/web/…`, and the public catalog at `/stac/…`.

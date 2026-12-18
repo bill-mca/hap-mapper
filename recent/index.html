@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Hap-Map · Recently published mosaics</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The mosaics most recently published to the Hap-Map catalogue">
+
+    <script type="module" src="/src/recent.js"></script>
+
+    <style type="text/css">
+        :root {
+            --hap-accent: #e6198a; /* magenta */
+            --hap-charcoal: #2a2c2e;
+            --hap-charcoal-light: #3a3d41;
+            --hap-page: #202224;
+            --hap-ink-light: #d5d8dc;
+            --hap-ink-muted: #9aa0a7;
+            --hap-ink-faint: #6e737a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 0 60px;
+            background: var(--hap-page);
+            color: var(--hap-ink-light);
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        a {
+            color: var(--hap-ink-light);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+            text-decoration-color: var(--hap-accent);
+        }
+
+        /* ---- The page head ---- */
+        header {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 24px 8px;
+        }
+
+        header .wordmark {
+            font-size: 13px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--hap-accent);
+        }
+
+        header h1 {
+            margin: 6px 0 8px;
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        header p {
+            margin: 0;
+            color: var(--hap-ink-muted);
+            max-width: 62ch;
+        }
+
+        header p a {
+            color: var(--hap-ink-muted);
+            text-decoration: underline;
+            text-decoration-color: var(--hap-ink-faint);
+        }
+
+        /* ---- The list of mosaics ---- */
+        #list {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 24px;
+            list-style: none;
+        }
+
+        .card {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--hap-charcoal);
+            border: 1px solid var(--hap-charcoal-light);
+            border-radius: 8px;
+        }
+
+        .card .thumb {
+            flex: none;
+            display: block;
+            width: 148px;
+            height: 148px;
+            border-radius: 5px;
+            overflow: hidden;
+            background: #16181a;
+        }
+
+        .card .thumb img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card .body {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .card h2 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .card .meta {
+            margin: 0;
+            font-size: 13px;
+            color: var(--hap-ink-muted);
+        }
+
+        .card .desc {
+            margin: 8px 0 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--hap-ink-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card .links {
+            margin: 10px 0 0;
+            font-size: 13px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .card .links a {
+            color: var(--hap-ink-light);
+            border-bottom: 1px solid var(--hap-ink-faint);
+        }
+
+        .card .links a:hover {
+            border-bottom-color: var(--hap-accent);
+        }
+
+        /* ---- The button that shows the rest ---- */
+        #more {
+            display: block;
+            margin: 8px auto 0;
+            padding: 9px 20px;
+            font: inherit;
+            font-size: 14px;
+            color: var(--hap-ink-light);
+            background: var(--hap-charcoal);
+            border: 1px solid var(--hap-charcoal-light);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #more:hover {
+            border-color: var(--hap-accent);
+            color: #fff;
+        }
+
+        /* The rule above sets display, which would otherwise beat [hidden] */
+        #more[hidden] {
+            display: none;
+        }
+
+        /* ---- While the catalogue is being read, and if it cannot be ---- */
+        #status {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 24px;
+            color: var(--hap-ink-muted);
+        }
+
+        #status.error {
+            color: var(--hap-ink-light);
+        }
+
+        footer {
+            max-width: 860px;
+            margin: 28px auto 0;
+            padding: 0 24px;
+            font-size: 12px;
+            color: var(--hap-ink-faint);
+        }
+
+        footer a {
+            color: var(--hap-ink-faint);
+            text-decoration: underline;
+        }
+
+        @media (max-width: 560px) {
+            .card {
+                flex-direction: column;
+            }
+
+            .card .thumb {
+                width: 100%;
+                height: 170px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a class="wordmark" href="/">Hap-Map</a>
+        <h1>Recently published</h1>
+        <p>
+            The mosaics added to the catalogue lately, newest first. Each links to its
+            record in STAC Browser, and to the map with that year in view.
+            The catalogue itself is at <a href="/stac/catalog.json">/stac/catalog.json</a>.
+        </p>
+    </header>
+
+    <div id="status">Reading the catalogue&hellip;</div>
+    <ul id="list"></ul>
+    <button id="more" hidden></button>
+
+    <footer>
+        Photographs &copy;
+        <a href="https://www.ga.gov.au/scientific-topics/national-location-information/historical-aerial-photography" target="_blank" rel="noopener">Geoscience Australia</a>,
+        CC BY 4.0. Mosaics by the Hap-Map project, CC BY 4.0.
+    </footer>
+</body>
+</html>

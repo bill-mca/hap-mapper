@@ -206,3 +206,14 @@ The main site was unaffected: it had been rebuilt since, from the page that no l
 - [x] The arafura site rebuilt on the current `main` (Gitea PR #20, branch `fix/arafura-rebuild`), deployed to the `hapmap-arafura` Worker, version `e1d7d5ae`.
 - [x] Checked in a browser: both years draw, 1950 and 1969–70.
 - [x] bilby: merge PR #20 (17 December 2026). That puts the two Arnhem Bay mosaics on hapmap.app's `exclude` list, which is his call from 15 December; production will take it on the next build.
+
+## A page of recently published mosaics
+
+bilby's ask (17 December 2026): a page that works from the STAC catalog and shows the mosaics published most recently, each linking to its record.
+
+- [x] `recent/index.html` and `src/recent.js`: the page reads `/web-items.json`, the Worker's slim index of the catalog's Web Mercator items, and falls back to walking `/stac/` as the map does.
+- [x] One entry per mosaic: the Web Mercator item stands for the mosaic, with links to its record, to the mosaic on its own grid, and to the map with that year in view.
+- [x] `vite.config.js`: build `recent/index.html` as a second page, so the Worker serves it at `/recent/`.
+- [x] On hapmap-dev (version 08e72425), for bilby to try.
+- [x] Merged onto `main` (branch `feat/recent-page-production`, 18 December 2026) and deployed to the `hapmap` Worker, so https://hapmap.app/recent/ works.
+
