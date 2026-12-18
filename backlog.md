@@ -229,3 +229,14 @@ underneath.
 - [x] The measurements, and Esri's own "Resolution Metadata" layers, which say how deep the imagery goes at any point: [docs/esri-overzoom.md](docs/esri-overzoom.md).
 - [x] Deployed to `hapmap-dev` (version `2e9e935d`, branch `feat/esri-overzoom`): the present day at levels 19 to 21 over Port Macquarie is the imagery, stretched, and the grey tile is nowhere on the map.
 - [ ] Other providers: the state services (ACT, NSW, and the rest) publish aerial deeper than Esri's, but their hosts do not resolve from hectar, so nothing was measured. Carto's satellite tiles now answer 404; Google, Bing, Mapbox, Nearmap and Stadia all want a key. Esri stays the present day for now. Worth settling from a network that can reach the state services — do not probe Geoscience Australia's, which is a source of the historical frames.
+
+## A page of recently published mosaics
+
+bilby's ask (17 December 2026): a page that works from the STAC catalog and shows the mosaics published most recently, each linking to its record.
+
+- [x] `recent/index.html` and `src/recent.js`: the page reads `/web-items.json`, the Worker's slim index of the catalog's Web Mercator items, and falls back to walking `/stac/` as the map does.
+- [x] One entry per mosaic: the Web Mercator item stands for the mosaic, with links to its record, to the mosaic on its own grid, and to the map with that year in view.
+- [x] `vite.config.js`: build `recent/index.html` as a second page, so the Worker serves it at `/recent/`.
+- [x] On hapmap-dev (version 08e72425), for bilby to try.
+- [x] Merged onto `main` (branch `feat/recent-page-production`, 18 December 2026) and deployed to the `hapmap` Worker, so https://hapmap.app/recent/ works.
+
