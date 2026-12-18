@@ -227,3 +227,5 @@ underneath.
 - [x] The result is the picture MapLibre would have drawn had the source been declared at the shallower level: checked by pixel, the two differ by at most 5 of 255.
 - [x] Where there is no imagery at any level, the tile is blank, so the dark backdrop shows through rather than a message about missing data.
 - [x] The measurements, and Esri's own "Resolution Metadata" layers, which say how deep the imagery goes at any point: [docs/esri-overzoom.md](docs/esri-overzoom.md).
+- [x] Deployed to `hapmap-dev` (version `2e9e935d`, branch `feat/esri-overzoom`): the present day at levels 19 to 21 over Port Macquarie is the imagery, stretched, and the grey tile is nowhere on the map.
+- [ ] Other providers: the state services (ACT, NSW, and the rest) publish aerial deeper than Esri's, but their hosts do not resolve from hectar, so nothing was measured. Carto's satellite tiles now answer 404; Google, Bing, Mapbox, Nearmap and Stadia all want a key. Esri stays the present day for now. Worth settling from a network that can reach the state services — do not probe Geoscience Australia's, which is a source of the historical frames.

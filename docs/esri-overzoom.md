@@ -80,5 +80,29 @@ below it are shared by the four tiles above them.
 
 ## Other providers
 
-See the table in the backlog entry for what the state and territory services
-offer, and where they are deeper than Esri.
+The obvious ones cannot be reached from this machine, so nothing was measured
+for them.
+
+The state and territory governments publish their own aerial photography, at
+0.1–0.3 m over the cities — deeper than Esri's, and their own historical
+series in the case of NSW.
+Their hosts do not resolve from hectar (`gis.act.gov.au`,
+`basemap.nsw.gov.au` and `services.six.nsw.gov.au` all fail to resolve), so
+their tile pyramids, their deepest level with imagery and their terms could
+not be checked.
+They are also, as a rule, services for a government portal rather than a
+public tile endpoint: some are WMTS with a RESTful tile path, some need a
+registered key, and a few are behind a portal that will not serve tiles
+without one.
+
+The other public raster basemaps reachable from here do not go deeper:
+Carto's satellite tiles now answer 404, and its street basemap is not
+imagery at all. Google, Bing, Mapbox, Nearmap and Stadia all want an API
+key, and the first three licence their tiles for use in a map of this kind.
+
+So Esri remains the present day, and the question of whether one of the
+state services should replace it, or sit under it over the cities, is still
+open — and should be settled from a network that can reach them.
+
+Note for anyone picking this up: Geoscience Australia is a source of the
+historical frames for this project, and its services are not to be probed.
