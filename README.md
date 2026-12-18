@@ -14,6 +14,8 @@ Moving the map never changes the year, so the map can be panned clear of the yea
 A gentle light shading on that grey map marks where some other year has a photograph, and the map pans and zooms out only so far beyond the shaded region, about one zoom level past where the region would fill the screen.
 A dot turns grey when the map is zoomed in past that year's sharpest photographs in view, so that each of their pixels is wider than a pixel of the screen; the handle turns grey the same way for what is drawn.
 The present day, at the top of the timeline, is Esri World Imagery.
+Esri's imagery is not equally fine everywhere: where it runs out, the map draws the level below it, stretched, rather than the grey tile Esri sends in its place, so the present day never goes blank where a photograph lies under it.
+[docs/esri-overzoom.md](docs/esri-overzoom.md) has the measurements.
 The page is dark throughout: a charcoal map, timeline, map buttons, search box, click popup, with magenta for the dots and the handle, and a raised light grey play button.
 
 There is no title card or layer panel: the map is the interface.
