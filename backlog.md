@@ -207,6 +207,29 @@ The main site was unaffected: it had been rebuilt since, from the page that no l
 - [x] Checked in a browser: both years draw, 1950 and 1969–70.
 - [x] bilby: merge PR #20 (17 December 2026). That puts the two Arnhem Bay mosaics on hapmap.app's `exclude` list, which is his call from 15 December; production will take it on the next build.
 
+## The present day went grey where Esri has no imagery
+
+bilby, 18 December 2026: Esri's imagery does not allow a close zoom in many
+places, which limits comparing the present day with the photographs under it.
+Even over-zoomed tiles would be useful.
+
+Esri's World Imagery pyramid reaches level 19, but the imagery in it is not
+everywhere that fine, and where it is not, Esri serves a flat grey tile
+reading "Map data not yet available" — the same 2521 bytes, at every level,
+in every place.
+Measured on 18 December 2026: Canberra has level 19, most of the coast 18,
+the Northern Territory 17, the Southern Ocean 13.
+The source was declared `maxzoom: 19`, so the map asked for level 19 and drew
+the grey tile, and the present day went blank exactly where a photograph lay
+underneath.
+
+- [x] The tiles come through an `esri://` protocol (`src/esri.js`) that recognises the grey tile and asks for the level below, and the level below that, until the imagery turns up, then crops that to the tile asked for and stretches it. Each tile gets the finest imagery that actually covers it: 19 in Canberra, 18 on the coast, 17 in the Territory.
+- [x] The result is the picture MapLibre would have drawn had the source been declared at the shallower level: checked by pixel, the two differ by at most 5 of 255.
+- [x] Where there is no imagery at any level, the tile is blank, so the dark backdrop shows through rather than a message about missing data.
+- [x] The measurements, and Esri's own "Resolution Metadata" layers, which say how deep the imagery goes at any point: [docs/esri-overzoom.md](docs/esri-overzoom.md).
+- [x] Deployed to `hapmap-dev` (version `2e9e935d`, branch `feat/esri-overzoom`): the present day at levels 19 to 21 over Port Macquarie is the imagery, stretched, and the grey tile is nowhere on the map.
+- [ ] Other providers: the state services (ACT, NSW, and the rest) publish aerial deeper than Esri's, but their hosts do not resolve from hectar, so nothing was measured. Carto's satellite tiles now answer 404; Google, Bing, Mapbox, Nearmap and Stadia all want a key. Esri stays the present day for now. Worth settling from a network that can reach the state services — do not probe Geoscience Australia's, which is a source of the historical frames.
+
 ## A page of recently published mosaics
 
 bilby's ask (17 December 2026): a page that works from the STAC catalog and shows the mosaics published most recently, each linking to its record.

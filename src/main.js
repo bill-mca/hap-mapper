@@ -3,10 +3,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import MaplibreGeocoder from '@maplibre/maplibre-gl-geocoder';
 import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
 import { cogProtocol, prefetchHeaders, toMercator, valueAt } from './cog.js';
+import { esriProtocol, esriTiles } from './esri.js';
 import { backdropLayers, overlayLayers } from './vector-map.js';
 
 // Teach MapLibre how to fetch `cog://` raster tiles (src/cog.js).
 maplibregl.addProtocol('cog', cogProtocol);
+// And `esri://` tiles, so that Esri's grey "Map data not yet available"
+// tile never reaches the map (src/esri.js).
+maplibregl.addProtocol('esri', esriProtocol);
 // A year's layers can ask for several dozen tiles at once.
 maplibregl.setMaxParallelImageRequests(32);
 
@@ -490,7 +494,7 @@ canberraMap.on('load', async function () {
     canberraMap.addLayer(COVERAGE_EDGE);
     canberraMap.addSource(BASE.layerId, {
         type: 'raster',
-        tiles: [BASE.tiles],
+        tiles: [esriTiles(BASE.tiles)],
         tileSize: BASE.tileSize,
         maxzoom: BASE.maxzoom
     });
